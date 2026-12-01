@@ -250,6 +250,7 @@
   .poolinfo { font-size: 14px; min-height: 1.2em; }
   .poolinfo.warn { color: #c2410c !important; }
   .crate .label.small { font-size: 21px; padding: 2px 5px; }
+  .crate .label.tiny { font-size: 17px; padding: 2px 4px; }
   .big {
     border: 0; border-radius: 20px; padding: 14px 34px; font-size: 26px; font-weight: 900; color: #fff;
     background: linear-gradient(#4ade80, #16a34a); box-shadow: 0 6px 0 #166534; margin-top: 20px;
@@ -571,13 +572,15 @@ const settings = {
   mode: 'mul',                 // mul = Einmaleins, add = Plus & Minus
   rows: [2, 5, 10], mulOps: ['mul'],
   range: 20, addOps: ['plus', 'minus'], cross: ['ohne', 'mit'], types: ['ZE+E', 'ZE+ZE'],
+  types1000: ['HZE+Z', 'HZE+ZE'], cross1000: ['ohne', 'zehner', 'hunderter'],   // Zahlenraum bis 1000
   count: 20, sound: true, season: 'auto',
 };
 /* ---------- Eingabeprüfung ----------
    Alles, was von außen kommt (localStorage, Adresse, LearningView-Einstellungen, Speicherstände),
    wird hier geprüft. Unbekannte Schlüssel und ungültige Werte werden verworfen. */
 const ALLOWED = Object.freeze({
-  mode: ['mul', 'add'], mulOps: ['mul', 'div'], range: [10, 20, 100], addOps: ['plus', 'minus'],
+  mode: ['mul', 'add'], mulOps: ['mul', 'div'], range: [10, 20, 100, 1000], addOps: ['plus', 'minus'],
+  types1000: ['HZ+HZ', 'HZE+H', 'HZE+Z', 'HZE+E', 'HZE+ZE', 'HZE+HZE'], cross1000: ['ohne', 'zehner', 'hunderter'],
   cross: ['ohne', 'mit'], types: ['Z+Z', 'ZE+Z', 'ZE+E', 'ZE+ZE'], count: [12, 20, 32, 48],
   season: ['auto', 'spring', 'summer', 'autumn', 'winter'],
 });
@@ -591,6 +594,8 @@ function sanitizeSettings(src) {
   const addOps = subsetOf(src.addOps, ALLOWED.addOps); if (addOps) out.addOps = addOps;
   const cross = subsetOf(src.cross, ALLOWED.cross); if (cross) out.cross = cross;
   const types = subsetOf(src.types, ALLOWED.types); if (types) out.types = types;
+  const types1000 = subsetOf(src.types1000, ALLOWED.types1000); if (types1000) out.types1000 = types1000;
+  const cross1000 = subsetOf(src.cross1000, ALLOWED.cross1000); if (cross1000) out.cross1000 = cross1000;
   if (ALLOWED.range.includes(Number(src.range))) out.range = Number(src.range);
   if (ALLOWED.count.includes(Number(src.count))) out.count = Number(src.count);
   if (ALLOWED.season.includes(src.season)) out.season = src.season;
@@ -657,7 +662,7 @@ LOG.info('start', `Rechenkran gestartet, Modus: ${lvMode || (urlPreset ? 'eigens
 const PREF_KEYS = ['sound'];
 // In LearningView gibt es keine Jahreszeiten-Auswahl: immer automatisch nach Datum
 if (lvMode) settings.season = 'auto';
-const EXERCISE_KEYS = ['mode', 'rows', 'mulOps', 'range', 'addOps', 'cross', 'types', 'count'];
+const EXERCISE_KEYS = ['mode', 'rows', 'mulOps', 'range', 'addOps', 'cross', 'types', 'types1000', 'cross1000', 'count'];
 const pickKeys = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
 const saveSettings = () => {
   if (urlPreset) return;   // vorgegebene Übung nicht als eigene Einstellung merken
@@ -871,9 +876,98 @@ const isTen = (n) => n % 10 === 0;
 // Zehnerübergang: Plus, wenn die Einer mehr als 10 ergeben (bei ZE+ZE auch genau 10),
 // Minus, wenn man mehr Einer abzieht als da sind.
 function crosses(t) {
+  if (t.max === 1000) return cross3(t) !== 'ohne';
   if (t.op === '+') { const s = t.a % 10 + t.b % 10; return s > 10 || (s === 10 && t.kind === 'ZE+ZE'); }
   if (t.op === '−') return t.a % 10 < t.b % 10;
   return false;
+}
+
+/* ---------- Zahlenraum bis 1000 ----------
+   H = Hunderter, Z = Zehner, E = Einer. Aufgabenarten (zweite Zahl):
+   HZ+HZ: beide Zahlen glatte Zehner/Hunderter (300 + 400, 250 + 30) · HZE+H / +Z / +E: eine Stelle ·
+   HZE+ZE: zweistellig · HZE+HZE: dreistellig */
+// Hat die zweite Zahl nur eine von 0 verschiedene Stelle (E, Z oder H)?
+const singlePlace = (b) => b < 10 || (b < 100 && b % 10 === 0) || (b % 100 === 0);
+// Übergang: 'ohne' | 'zehner' | 'hunderter' (beide Übergänge zählen als Hunderterübergang).
+// Wie bis 100 gilt „genau bis zum Zehner/Hunderter“ mit nur einer Stelle als ohne Übergang (456 + 4, 460 + 40).
+function cross3(t) {
+  const { a, b } = t, ea = a % 10, eb = b % 10, za = Math.floor(a / 10) % 10, zb = Math.floor(b / 10) % 10;
+  let zehner, hunderter;
+  if (t.op === '+') {
+    zehner = ea + eb >= 10;
+    hunderter = za + zb + (zehner ? 1 : 0) >= 10;
+    const r = a + b;
+    if (singlePlace(b) && ((b < 10 && r % 10 === 0) || (b >= 10 && b < 100 && r % 100 === 0))) return 'ohne';
+  } else {
+    zehner = ea < eb;
+    hunderter = za - (zehner ? 1 : 0) < zb;
+  }
+  return hunderter ? 'hunderter' : zehner ? 'zehner' : 'ohne';
+}
+const isHZE = (n) => n > 100 && n < 1000 && n % 10 !== 0;
+// Passt die Aufgabe a op b zur Aufgabenart?
+function fitsKind1000(kind, op, a, b) {
+  const firstOk = op === '+' ? isHZE(a) : (a > 100 && a <= 1000);    // Minus: auch 500 − 3, 1000 − 25
+  switch (kind) {
+    case 'HZ+HZ': return a >= 100 && a % 10 === 0 && b >= 10 && b <= 900 && b % 10 === 0;
+    case 'HZE+H': return firstOk && b >= 100 && b <= 900 && b % 100 === 0;
+    case 'HZE+Z': return firstOk && b >= 10 && b <= 90 && b % 10 === 0;
+    case 'HZE+E': return firstOk && b >= 1 && b <= 9;
+    case 'HZE+ZE': return firstOk && b > 10 && b < 100 && b % 10 !== 0;
+    case 'HZE+HZE': return firstOk && isHZE(b);
+    default: return false;
+  }
+}
+// Zufällige zweite Zahl passend zur Aufgabenart
+const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+function randomB(kind) {
+  switch (kind) {
+    case 'HZ+HZ': return rnd(1, 90) * 10;
+    case 'HZE+H': return rnd(1, 9) * 100;
+    case 'HZE+Z': return rnd(1, 9) * 10;
+    case 'HZE+E': return rnd(1, 9);
+    case 'HZE+ZE': return rnd(1, 9) * 10 + rnd(1, 9);
+    default: return rnd(10, 99) * 10 + rnd(1, 9);
+  }
+}
+function randomTask1000(op, kind, crossWanted) {
+  for (let i = 0; i < 4000; i++) {
+    const b = randomB(kind);
+    const a = kind === 'HZ+HZ' ? rnd(10, 99) * 10 : (op === '+' ? rnd(101, 999) : rnd(101, 1000));
+    const ans = op === '+' ? a + b : a - b;
+    if (ans < (op === '+' ? 0 : 1) || ans > 1000 || !fitsKind1000(kind, op, a, b)) continue;
+    const t = { a, op, b, ans, max: 1000, kind };
+    if (cross3(t) === crossWanted) return t;
+  }
+  return null;
+}
+// Anzahl möglicher Aufgaben je Gruppe (Rechenart|Aufgabenart|Übergang), einmalig in einem Durchlauf gezählt.
+// Dient der Anzeige im Menü und dazu, leere Gruppen zu erkennen.
+let counts1000 = null;
+function count1000(op, kind, cross) {
+  if (!counts1000) {
+    const t0 = performance.now();
+    counts1000 = new Map();
+    for (const o of ['+', '−']) for (let a = 100; a <= 1000; a++) for (let b = 1; b <= 900; b++) {
+      const ans = o === '+' ? a + b : a - b;
+      if (ans < (o === '+' ? 0 : 1) || ans > 1000) continue;
+      for (const k of ALLOWED.types1000) {
+        if (!fitsKind1000(k, o, a, b)) continue;
+        const key = `${o}|${k}|${cross3({ a, op: o, b })}`;
+        counts1000.set(key, (counts1000.get(key) || 0) + 1);
+      }
+    }
+    LOG.debug('zr1000', `Aufgaben gezählt in ${Math.round(performance.now() - t0)} ms`);
+  }
+  return counts1000.get(`${op}|${kind}|${cross}`) || 0;
+}
+function groups1000(s = settings) {
+  const ops = s.addOps.map(o => o === 'plus' ? '+' : '−'), out = [];
+  for (const op of ops) for (const kind of s.types1000) for (const cross of s.cross1000) {
+    const n = count1000(op, kind, cross);
+    if (n) out.push({ op, kind, cross, n });
+  }
+  return out;
 }
 
 function buildPool(s = settings) {
@@ -928,6 +1022,18 @@ function buildPool(s = settings) {
 }
 
 function makeTasks(count, s = settings) {
+  if (s.mode === 'add' && s.range === 1000) {
+    const groups = groups1000(s), out = [];
+    if (!groups.length) return out;
+    let bag = [];
+    for (let guard = 0; out.length < count && guard < count * 20; guard++) {
+      if (!bag.length) bag = shuffle(groups.slice());
+      const g = bag.pop(), last = out[out.length - 1];
+      const t = randomTask1000(g.op, g.kind, g.cross);
+      if (t && (!last || t.ans !== last.ans)) out.push(t);
+    }
+    return out;
+  }
   // Nach Aufgabenart gruppieren, damit z. B. ZE+E nicht in den vielen ZE+ZE-Aufgaben untergeht
   const groups = {};
   buildPool(s).forEach(t => { const g = `${t.op}|${t.kind || ''}|${crosses(t)}`; (groups[g] = groups[g] || []).push(t); });
@@ -968,6 +1074,11 @@ function makeOptions(t) {
     if (t.op === '−') near.push(t.a + t.b);                  // Plus statt Minus gerechnet
     const sw = swapDigits(ans);
     if (hi === 100 && valid(sw) && Math.random() < .5) set.add(sw);
+    if (hi === 1000) {
+      near.push(ans + 100, ans - 100, ans + 20, ans - 20);                       // Übertrag vergessen / doppelt
+      const s3 = String(ans).padStart(3, '0'), swapped = Number(s3[0] + s3[2] + s3[1]);   // Zehner und Einer vertauscht
+      if (ans >= 100 && valid(swapped) && Math.random() < .5) set.add(swapped);
+    }
   }
   for (const n of shuffle(near.filter(valid))) { if (set.size >= 5) break; set.add(n); }
   let guard = 0;
@@ -993,6 +1104,7 @@ function tipFor(t) {
     if (b === 4) return `Tipp: ${a} · 5 = ${a * 5}, dann ${a} weniger`;
     return `Tipp: ${a} · ${b - 1} = ${a * (b - 1)}, dann noch ${a} dazu`;
   }
+  if (t.max === 1000) return tipFor1000(t);
   if (t.op === '+') {
     if (t.max === 10) return `Tipp: Zähle von ${a} aus ${b} weiter`;
     if (b >= 10 && !isTen(b)) { const z = b - b % 10; return `Tipp: Erst die Zehner: ${a} + ${z} = ${a + z}, dann + ${b % 10}`; }
@@ -1009,6 +1121,23 @@ function tipFor(t) {
     return e ? `Tipp: Erst bis ${a - e}: ${a} − ${e}, dann noch ${b - e}` : `Tipp: ${a} − 10 = ${a - 10}, dann ${10 - b} dazu`;
   }
   return `Tipp: Rechne die Einer: ${a % 10} − ${b} = ${a % 10 - b}`;
+}
+
+function tipFor1000(t) {
+  const { a, b } = t, plus = t.op === '+', sign = plus ? '+' : '−', calc = (x, y) => plus ? x + y : x - y;
+  const c = cross3(t);
+  if (b >= 100 && b % 100 !== 0) { const h = b - b % 100; return `Tipp: Erst die Hunderter: ${a} ${sign} ${h} = ${calc(a, h)}, dann ${sign} ${b % 100}`; }
+  if (b >= 10 && b % 10 !== 0) { const z = b - b % 10; return `Tipp: Erst die Zehner: ${a} ${sign} ${z} = ${calc(a, z)}, dann ${sign} ${b % 10}`; }
+  if (b % 100 === 0) return `Tipp: Nur die Hunderter ändern sich: ${a} ${sign} ${b / 100} Hunderter`;
+  if (b % 10 === 0) {   // glatte Zehner
+    if (c !== 'hunderter') return `Tipp: Nur die Zehner ändern sich: ${a} ${sign} ${b / 10} Zehner`;
+    const n = plus ? 100 - a % 100 : a % 100;
+    return `Tipp: Erst bis ${calc(a, n)}: ${a} ${sign} ${n}, dann noch ${sign} ${b - n}`;
+  }
+  // Einer
+  if (c === 'ohne') return `Tipp: Rechne die Einer: ${a % 10} ${sign} ${b} = ${calc(a % 10, b)}`;
+  const n = plus ? 10 - a % 10 : a % 10;
+  return n ? `Tipp: Erst bis ${calc(a, n)}: ${a} ${sign} ${n}, dann noch ${sign} ${b - n}` : `Tipp: ${a} − 10 = ${a - 10}, dann ${10 - b} dazu`;
 }
 
 /* ---------- Spielzustand ---------- */
@@ -1173,7 +1302,8 @@ async function pickUp() {
   await sleep(760);
   sfx.clunk();
   taskLabel.textContent = taskText(t);
-  taskLabel.classList.toggle('small', taskText(t).length > 6);
+  taskLabel.classList.toggle('small', taskText(t).length > 6 && taskText(t).length <= 8);
+  taskLabel.classList.toggle('tiny', taskText(t).length > 8);
   crate.style.visibility = 'visible';
   st.carrying = true;
   $('#container').classList.remove('need');
@@ -1372,20 +1502,34 @@ function renderMenu() {
   // Plus & Minus
   chipGroup($('#addOps'), [{ v: 'plus', label: 'Plus +' }, { v: 'minus', label: 'Minus −' }],
     v => s.addOps.includes(v), v => { s.addOps = toggleIn(s.addOps, v); });
-  chipGroup($('#rangeChips'), [{ v: 10, label: 'bis 10' }, { v: 20, label: 'bis 20' }, { v: 100, label: 'bis 100' }],
+  chipGroup($('#rangeChips'), [{ v: 10, label: 'bis 10' }, { v: 20, label: 'bis 20' }, { v: 100, label: 'bis 100' }, { v: 1000, label: 'bis 1000' }],
     v => s.range === v, v => { s.range = v; });
   const op = s.addOps.length === 1 ? (s.addOps[0] === 'plus' ? '+' : '−') : '±';
   const ex = (p, m) => s.addOps.length === 1 ? (s.addOps[0] === 'plus' ? p : m) : `${p} / ${m}`;
-  $('#typeBox').style.display = s.range === 100 ? '' : 'none';
-  chipGroup($('#typeChips'), [
+  $('#typeBox').style.display = s.range === 100 || s.range === 1000 ? '' : 'none';
+  if (s.range === 1000) chipGroup($('#typeChips'), [
+    { v: 'HZ+HZ',   label: `H/Z ${op} H/Z`, sub: ex('300 + 400', '700 − 250') },
+    { v: 'HZE+H',   label: `HZE ${op} H`,   sub: ex('456 + 200', '856 − 300') },
+    { v: 'HZE+Z',   label: `HZE ${op} Z`,   sub: ex('456 + 30', '482 − 50') },
+    { v: 'HZE+E',   label: `HZE ${op} E`,   sub: ex('456 + 7', '503 − 6') },
+    { v: 'HZE+ZE',  label: `HZE ${op} ZE`,  sub: ex('456 + 37', '482 − 45') },
+    { v: 'HZE+HZE', label: `HZE ${op} HZE`, sub: ex('456 + 278', '731 − 254') },
+  ], v => s.types1000.includes(v), v => { s.types1000 = toggleIn(s.types1000, v); });
+  else chipGroup($('#typeChips'), [
     { v: 'Z+Z',   label: `Z ${op} Z`,   sub: ex('30 + 40', '70 − 20') },
     { v: 'ZE+Z',  label: `ZE ${op} Z`,  sub: ex('34 + 20', '56 − 30') },
     { v: 'ZE+E',  label: `ZE ${op} E`,  sub: ex('34 + 5', '47 − 3') },
     { v: 'ZE+ZE', label: `ZE ${op} ZE`, sub: ex('34 + 25', '68 − 25') },
   ], v => s.types.includes(v), v => { s.types = toggleIn(s.types, v); });
-  const crossMatters = s.range === 20 || (s.range === 100 && s.types.some(k => k === 'ZE+E' || k === 'ZE+ZE'));
+  const crossMatters = s.range === 20 || s.range === 1000 || (s.range === 100 && s.types.some(k => k === 'ZE+E' || k === 'ZE+ZE'));
   $('#crossBox').style.display = crossMatters ? '' : 'none';
-  chipGroup($('#crossChips'), [
+  $('#crossBox h2').textContent = s.range === 1000 ? 'Übergang' : 'Zehnerübergang';
+  if (s.range === 1000) chipGroup($('#crossChips'), [
+    { v: 'ohne', label: 'ohne', sub: ex('456 + 32', '485 − 23') },
+    { v: 'zehner', label: 'Zehnerübergang', sub: ex('456 + 37', '482 − 45') },
+    { v: 'hunderter', label: 'Hunderterübergang', sub: ex('456 + 78', '512 − 45') },
+  ], v => s.cross1000.includes(v), v => { s.cross1000 = toggleIn(s.cross1000, v); });
+  else chipGroup($('#crossChips'), [
     { v: 'ohne', label: 'ohne', sub: s.range === 20 ? ex('13 + 4', '17 − 5') : ex('34 + 5', '47 − 3') },
     { v: 'mit',  label: 'mit',  sub: s.range === 20 ? ex('8 + 5', '13 − 6') : ex('38 + 5', '42 − 7') },
   ], v => s.cross.includes(v), v => { s.cross = toggleIn(s.cross, v); });
@@ -1402,14 +1546,17 @@ function renderMenu() {
   [...$('#countChips').children].forEach(b => b.classList.remove('big2'));
 
   // Prüfen, ob es Aufgaben gibt
-  const n = new Set(buildPool().map(taskKey)).size;
+  const n = s.mode === 'add' && s.range === 1000 ? groups1000(s).reduce((sum, g) => sum + g.n, 0) : new Set(buildPool().map(taskKey)).size;
   let msg = '';
   if (s.mode === 'mul' && !s.rows.length) msg = 'Wähle mindestens eine Reihe';
   else if (s.mode === 'mul' && !s.mulOps.length) msg = 'Wähle Mal oder Geteilt';
   else if (s.mode === 'add' && !s.addOps.length) msg = 'Wähle Plus oder Minus';
   else if (s.mode === 'add' && s.range === 100 && !s.types.length) msg = 'Wähle mindestens eine Aufgabenart';
+  else if (s.mode === 'add' && s.range === 1000 && !s.types1000.length) msg = 'Wähle mindestens eine Aufgabenart';
+  else if (s.mode === 'add' && s.range === 1000 && !s.cross1000.length) msg = 'Wähle mindestens eine Übergangs-Stufe';
+  else if (s.mode === 'add' && s.range === 1000 && !n) msg = 'Diese Kombination gibt es nicht – wähle eine andere Übergangs-Stufe';
   else if (!n) msg = 'Wähle ohne oder mit Zehnerübergang';
-  $('#poolInfo').textContent = msg || `${n} verschiedene Aufgaben`;
+  $('#poolInfo').textContent = msg || `${n.toLocaleString('de-DE')} verschiedene Aufgaben`;
   $('#poolInfo').classList.toggle('warn', !!msg);
   $('#btnStart').disabled = !!msg || st.lvLoading;
   $('#btnStart').textContent = st.lvLoading ? 'Lade …' : "Los geht's! ▶";
@@ -1499,6 +1646,12 @@ function describeExercise(s) {
   const ops = s.addOps.length === 2 ? 'Plus & Minus' : s.addOps[0] === 'minus' ? 'Minus' : 'Plus';
   let d = `${ops} bis ${s.range}`;
   if (s.range === 100) d += ' · ' + s.types.map(t => t.replace('+', ' ± ')).join(', ');
+  if (s.range === 1000) {
+    d += ' · ' + s.types1000.map(t => t.replace('HZ+HZ', 'H/Z+H/Z').replace(/\+/g, ' ± ')).join(', ');
+    const names = { ohne: 'ohne Übergang', zehner: 'Zehnerübergang', hunderter: 'Hunderterübergang' };
+    d += ' · ' + s.cross1000.map(c => names[c]).join(', ');
+    return d;
+  }
   const crossMatters = s.range === 20 || (s.range === 100 && s.types.some(k => k === 'ZE+E' || k === 'ZE+ZE'));
   if (crossMatters) d += s.cross.length === 2 ? ' · mit und ohne Zehnerübergang' : ` · ${s.cross[0]} Zehnerübergang`;
   return d;

@@ -9,7 +9,7 @@ Stand: 26.11.2026 · geprüft: `index.html`, `einmaleins-test.html` (Repo `reche
 | Secret-Scan der gesamten Git-Historie | Gitleaks 8.21.2 (MIT) | ✅ keine Funde (`rechenkranlw`: 17 Commits, `rechenkran`: 7 Commits) |
 | Lint + SAST | ESLint 10.15.0 mit `eslint-plugin-security` (Apache-2.0), `eslint-plugin-no-unsanitized` (MPL-2.0) | vorher **40 Fehler / 58 Warnungen** → nachher **0** (Berichte in `pruefberichte/`) |
 | SAST mit eigenen Regeln | Semgrep 1.187.0 (LGPL-2.1), Regeln in `.semgrep/rules.yml` | ✅ 0 Funde. Gegenprobe `tests/fixtures/semgrep-gegenprobe.js`: alle 7 Regeln schlagen an |
-| Abhängigkeiten | `npm audit` | ✅ 0 Schwachstellen (ESLint auf 10.15.0 angehoben, weil 10.14.0 über `minimatch` eine mittlere Schwachstelle enthielt) |
+| Abhängigkeiten | `npm audit` | ✅ 0 Schwachstellen (ESLint auf 10.15.0 angehoben, weil 10.14.0 über `minimatch` eine mittlere Schwachstelle enthielt; am 01.12.2026 `cross-spawn` 7.0.6 → 7.1.2 wegen der kritischen Lücke [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), nur Entwicklungswerkzeug, nur Windows) |
 | Sicherheitstests | Playwright-Tests mit manipulierten Daten (`tests/`) | ✅ bestanden |
 
 Die Anwendungen selbst haben **keine Laufzeit-Abhängigkeiten**. Die Werkzeuge oben sind nur Entwicklungswerkzeuge.

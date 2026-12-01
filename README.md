@@ -12,13 +12,21 @@ Offline genügt es, `index.html` im Browser zu öffnen. Es braucht keine Install
 
 **Plus & Minus**
 - Plus und/oder Minus
-- Zahlenraum bis 10, bis 20 oder bis 100
+- Zahlenraum bis 10, bis 20, bis 100 oder bis 1000
 - Bis 100 gibt es diese Aufgabenarten (frei kombinierbar):
   - Z ± Z (30 + 40)
   - ZE ± Z (34 + 20)
   - ZE ± E (34 + 5)
   - ZE ± ZE (34 + 25)
 - Zehnerübergang: ohne, mit oder beides (bis 20 und bei ZE ± E / ZE ± ZE)
+- Bis 1000 gibt es diese Aufgabenarten (frei kombinierbar):
+  - H/Z ± H/Z (300 + 400, 250 + 30)
+  - HZE ± H (456 + 200)
+  - HZE ± Z (456 + 30)
+  - HZE ± E (456 + 7)
+  - HZE ± ZE (456 + 37)
+  - HZE ± HZE (456 + 278)
+- Übergang bis 1000 in drei frei kombinierbaren Stufen: ohne, mit Zehnerübergang (456 + 37), mit Hunderterübergang (456 + 78). Eine Aufgabe mit beiden Übergängen zählt als Hunderterübergang.
 
 **Jahreszeiten:** Der Hintergrund passt sich automatisch der Jahreszeit an: Frühling mit Kirschblüten, Sommer mit Vögeln, Herbst mit fallendem Laub, Winter mit Schnee und Schneemann. Im Menü lässt sich die Jahreszeit auch fest einstellen.
 

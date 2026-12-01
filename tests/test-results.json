@@ -1,6 +1,6 @@
 {
   "tests/einmaleins-test.test.mjs": {
-    "last_test": "2026-11-26T18:10:26",
+    "last_test": "2026-12-01T10:21:50",
     "result": "passed",
     "hash": "a66be1153c96131f13647754a9a699212da9bf8c25705046a9232ccbe6cfb991",
     "deps": [
@@ -8,17 +8,25 @@
     ]
   },
   "tests/rechenkran-lv.test.mjs": {
-    "last_test": "2026-11-26T18:11:24",
+    "last_test": "2026-12-01T10:22:47",
     "result": "passed",
-    "hash": "cfbada8ae5be5174f0259142b513d343819bbf5edc5936488bb33daa9083b9ce",
+    "hash": "9f3a0bf5e0aac1d35460410743874001bf9e6bc4a5cf4500dead345d6f7cdeea",
     "deps": [
       "index.html"
     ]
   },
   "tests/rechenkran.test.mjs": {
-    "last_test": "2026-11-26T18:12:31",
+    "last_test": "2026-12-01T10:23:54",
     "result": "passed",
-    "hash": "254cb632d80270d4b7b5de7870854ccfbfea0961d2d9ae6a49dc7392bdf899e9",
+    "hash": "0080fa4ec85f9c1003cdd3ad8c729cf59e0044eebb720cfaec464b681f65b88c",
+    "deps": [
+      "index.html"
+    ]
+  },
+  "tests/zr1000.test.mjs": {
+    "last_test": "2026-12-01T10:24:45",
+    "result": "passed",
+    "hash": "946e2ad70fdb033176fe4445bbd62b7248ee628518aa31992d3ef11e49f0b511",
     "deps": [
       "index.html"
     ]

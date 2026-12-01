@@ -30,7 +30,9 @@ export default [
       ecmaVersion: 2022, sourceType: 'module',
       // Tests führen Code auch im Browser aus (page.evaluate) und greifen dort auf Variablen der Seite zu
       globals: { ...globals.node, ...globals.browser, st: 'readonly', settings: 'readonly', moveCraneTo: 'readonly', drop: 'readonly',
-        renderMenu: 'readonly', data: 'readonly', runTask: 'readonly', LOG: 'readonly' },
+        renderMenu: 'readonly', data: 'readonly', runTask: 'readonly', LOG: 'readonly',
+        cross3: 'readonly', makeTasks: 'readonly', groups1000: 'readonly', fitsKind1000: 'readonly', makeOptions: 'readonly',
+        tipFor: 'readonly', describeExercise: 'readonly', sanitizeSettings: 'readonly' },
     },
     rules: { 'security/detect-object-injection': 'off' },
   },

@@ -1775,7 +1775,7 @@ function roundsTable(rounds) {
     cell(tr, r.errors || 0, 'num');
     cell(tr, badge(pct(r)), 'num');
     cell(tr, r.sec ? `${Math.floor(r.sec / 60)}:${String(r.sec % 60).padStart(2, '0')} min` : '', 'num');
-    cell(tr, (r.wrong || []).join(' · ') || '–', 'errlist');
+    cell(tr, (r.wrong || []).join(' / ') || '–', 'errlist');   // Schrägstrich: „·“ ist schon das Malzeichen
     tb.append(tr);
   });
   t.append(tb); return t;

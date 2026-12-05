@@ -58,10 +58,11 @@ test('Lehrkraft: Klassenübersicht zeigt manipulierte Daten nur als Text und ble
 });
 
 test('Lehrkraft: Einzelansicht einer Schülerlösung', async () => {
-  const answer = JSON.stringify({ version: 1, prefs: {}, rounds: [{ t: '2026-11-26T10:00:00Z', ex: 'Plus bis 20', planned: 12, solved: 12, first: 9, errors: 3, wrong: ['8 + 5 = 13'], sec: 80, done: true }] });
+  const answer = JSON.stringify({ version: 1, prefs: {}, rounds: [{ t: '2026-11-26T10:00:00Z', ex: 'Plus bis 20', planned: 12, solved: 12, first: 9, errors: 3, wrong: ['8 + 5 = 13', '7 · 8 = 56'], sec: 80, done: true }] });
   const lv = await openLV(browser, 'index.html', { mode: 'studentReview', template: TEMPLATE, answer });
   await sleep(200);
   assert.match(await lv.frame.textContent('#reportSub'), /1 Runde · 12 Aufgaben · 3 Fehler · 75 % sofort richtig/);
+  assert.ok((await lv.frame.textContent('#reportBody')).includes('8 + 5 = 13 / 7 · 8 = 56'), 'Fehler mit / getrennt');
   assert.deepEqual(lv.errors, []);
   await lv.ctx.close();
 });

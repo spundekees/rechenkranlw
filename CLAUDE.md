@@ -369,6 +369,14 @@ Eine Aufgabe gilt nicht als abgeschlossen, wenn:
 
 # Projektkontext: Rechenkran für LearningView
 
+## ⚠️ Offene Aufgabe – bei jeder Sitzung daran erinnern
+**Umzug der Übung auf den Hetzner-Server.** Solange `PRACTICE_URL` in `einmaleins-test.html` auf
+`spundekees.github.io` zeigt, landen Kinder bei „Jetzt üben“ auf GitHub Pages (IP-Adresse geht in die USA,
+siehe `docs/DATENSCHUTZ.md`). Den Nutzer in **jeder** Sitzung kurz daran erinnern, bis der Umzug erledigt ist.
+Erledigt ist er, wenn: Rechenkran auf dem Hetzner-Server per HTTPS erreichbar, AVV mit Hetzner abgeschlossen,
+Server-Logs ohne volle IP-Adressen bzw. mit kurzer Löschfrist, `PRACTICE_URL` umgestellt, Doku angepasst.
+Danach diesen Abschnitt entfernen.
+
 Antworte und kommentiere auf **Deutsch**. Zielgruppe: Grundschulkinder und ihre Lehrkräfte.
 
 ## Aufbau

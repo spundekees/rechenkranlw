@@ -48,6 +48,7 @@ test('Schüler: Test nur einmal erlaubt', async () => {
   const lv = await openLV(browser, 'einmaleins-test.html', { mode: 'student', template: TEMPLATE, answer: JSON.stringify({ version: 1, prefs: {}, attempts: [at] }) });
   await sleep(200);
   assert.match(await lv.frame.textContent('main'), /Du hast den Test schon gemacht/);
+  assert.equal(await lv.frame.isVisible('#btnContrast'), true, 'Kinder behalten „Dunkel“');
   await lv.ctx.close();
 });
 
@@ -73,12 +74,21 @@ test('Lehrkraft: Klassenübersicht mit Prozent bei „Gesamt“, manipulierte Da
   assert.ok(rows.some(r => /^Tom Bauer.*1 ungültiger Durchgang verworfen$/.test(r)), 'Hinweis auf verworfenen Durchgang');
   assert.ok(rows.some(r => /^Klasse5\/105\/1010\/20 · 50 %$/.test(r)), 'Klassenzeile mit Prozent');
   assert.equal(await lv.frame.evaluate(() => window.__xss), undefined);
+  // Fehlerliste mit Schrägstrich getrennt, Darstellung „Aufgabe → Antwort“
+  await lv.frame.click('tbody tr.click >> text=Ada Müller');
+  assert.ok((await lv.frame.textContent('tbody')).includes('7 · 2 → 0 / 7 · 4 → 0 / 7 · 6 → 0'), 'Fehler mit / getrennt');
+  assert.match(await lv.frame.textContent('main'), /Häufigste Fehler in der Klasse.*\(1 Kind\) \/ /s);
+  // keine Knöpfe „Dunkel“ / „Größer“ in der Lehreransicht
+  assert.equal(await lv.frame.isVisible('#btnContrast'), false);
+  assert.equal(await lv.frame.isVisible('#btnBig'), false);
   assert.deepEqual(lv.errors, []);
   await lv.ctx.close();
 });
 
 test('Lehrkraft: Einstellungen inkl. „Nach dem Test üben“ werden gespeichert', async () => {
   const lv = await openLV(browser, 'einmaleins-test.html', { mode: 'settings' });
+  assert.equal(await lv.frame.isVisible('#btnContrast'), false, 'kein „Dunkel“ in den Einstellungen');
+  assert.equal(await lv.frame.isVisible('#btnBig'), false, 'kein „Größer“ in den Einstellungen');
   await lv.frame.click('text=nicht anbieten');
   await sleep(1200);
   const tpl = JSON.parse((await lv.store()).template);

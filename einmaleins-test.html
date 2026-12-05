@@ -604,7 +604,7 @@ function attemptTable(at) {
   const body = Object.keys(ev.rows).sort((a, b) => a - b).map(row => {
     const r = ev.rows[row];
     return el('tr', {}, el('td', {}, `${row}er-Reihe`), hasMul ? scoreCell(r.mul[0], r.mul[1]) : '', hasDiv ? scoreCell(r.div[0], r.div[1]) : '',
-      el('td', { class: 'c none' }, sec(median(r.ms))), el('td', {}, r.wrong.join(' · ') || '–'));
+      el('td', { class: 'c none' }, sec(median(r.ms))), el('td', {}, r.wrong.join(' / ') || '–'));   // Schrägstrich: „·“ ist schon das Malzeichen
   });
   return el('div', {},
     el('p', {}, el('strong', {}, `${fmtDate(at.t)} · ${ev.right} von ${ev.total} richtig (${ev.pct ?? 0} %)`),
@@ -686,7 +686,7 @@ function showClassReport(d) {
 
   const top = Object.entries(wrongCount).sort((a, b) => b[1] - a[1]).slice(0, 12);
   box.append(el('h2', {}, 'Häufigste Fehler in der Klasse'),
-    el('p', {}, top.length ? top.map(([k, n]) => `${k} (${n} ${n === 1 ? 'Kind' : 'Kinder'})`).join(' · ') : 'Keine Fehler.'),
+    el('p', {}, top.length ? top.map(([k, n]) => `${k} (${n} ${n === 1 ? 'Kind' : 'Kinder'})`).join(' / ') : 'Keine Fehler.'),
     el('button', { class: 'chip', onclick: () => { view.replaceChildren(el('p', {}, 'Lade …')); lvSend({ type: 'getClassAnswerData' }); } }, '↻ Aktualisieren'));
   view.replaceChildren(box);
 }
@@ -695,6 +695,8 @@ function main_wide() { view.style.maxWidth = '1400px'; }
 /* ---------- Start ---------- */
 LOG.info('start', `1·1-Test gestartet, Modus: ${lvMode || 'eigenständig'}`);
 applyPrefs();
+// Ansichten für Lehrpersonen: keine Knöpfe „Dunkel“ und „Größer“ (die sind nur für die Kinder)
+if (['class', 'studentReview', 'settings'].includes(lvMode)) { $('#btnContrast').hidden = true; $('#btnBig').hidden = true; }
 if (!lvMode) showSettings();
 else if (lvMode === 'settings') {
   if (!LV || LV.appTemplate === undefined) lvSend({ type: 'getAppTemplate' });

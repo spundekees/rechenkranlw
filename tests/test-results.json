@@ -1,14 +1,14 @@
 {
   "tests/einmaleins-test.test.mjs": {
-    "last_test": "2026-12-01T10:21:50",
+    "last_test": "2026-12-05T07:30:42",
     "result": "passed",
-    "hash": "a66be1153c96131f13647754a9a699212da9bf8c25705046a9232ccbe6cfb991",
+    "hash": "87566d38e0291e2724d7b6a88e3f103dfe3de361675640cbadfdb43c47a43e07",
     "deps": [
       "einmaleins-test.html"
     ]
   },
   "tests/rechenkran-lv.test.mjs": {
-    "last_test": "2026-12-01T10:22:47",
+    "last_test": "2026-12-05T07:31:41",
     "result": "passed",
     "hash": "9f3a0bf5e0aac1d35460410743874001bf9e6bc4a5cf4500dead345d6f7cdeea",
     "deps": [
@@ -16,7 +16,7 @@
     ]
   },
   "tests/rechenkran.test.mjs": {
-    "last_test": "2026-12-01T10:23:54",
+    "last_test": "2026-12-05T07:32:49",
     "result": "passed",
     "hash": "0080fa4ec85f9c1003cdd3ad8c729cf59e0044eebb720cfaec464b681f65b88c",
     "deps": [
@@ -24,7 +24,7 @@
     ]
   },
   "tests/zr1000.test.mjs": {
-    "last_test": "2026-12-01T10:24:45",
+    "last_test": "2026-12-05T07:33:41",
     "result": "passed",
     "hash": "946e2ad70fdb033176fe4445bbd62b7248ee628518aa31992d3ef11e49f0b511",
     "deps": [

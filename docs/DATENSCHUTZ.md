@@ -25,6 +25,8 @@ personenbezogenen Daten (siehe [LOGGING.md](LOGGING.md)).
 | **LearningView** (PH Schwyz) | immer in LearningView | alle Speicherstände; Verantwortung und Vertrag wie bei der übrigen Nutzung von LearningView |
 | **GitHub Pages** (GitHub Inc. / Microsoft, USA) | Aufruf von `spundekees.github.io` – also bei Nutzung ohne LearningView **und** wenn ein Kind im 1·1-Test auf **„Jetzt üben“** tippt | Beim Laden der Seite übermittelt der Browser technisch die **IP-Adresse** und Browserdaten an GitHub. GitHub protokolliert IP-Adressen. Es werden **keine** Ergebnisse oder Namen übertragen; die Adresse enthält nur die zu übenden Reihen (z. B. `?rows=7,8&ops=mul`). |
 
+🗓️ **Entscheidung (Dezember 2026):** Die Übung soll auf einen **Hetzner-Server** (Deutschland) umziehen. Bis dahin gilt der Hinweis unten.
+
 ⚠️ **Handlungsbedarf für die Schule:** Die Übermittlung der IP-Adresse an GitHub (Drittland USA) sollte mit dem
 Datenschutzbeauftragten geklärt werden. Alternativen:
 1. In den Einstellungen des 1·1-Tests **„Nach dem Test üben: nicht anbieten“** wählen. Dann wird GitHub nicht aufgerufen.

@@ -8,7 +8,8 @@
     "sast": "semgrep --disable-version-check --config .semgrep/rules.yml --metrics=off --error --no-git-ignore tests/.extracted",
     "test": "node tests/run.mjs",
     "test:all": "node tests/run.mjs --all",
-    "check": "npm run lint && node tests/extract.mjs && npm run sast && npm run test"
+    "check": "npm run lint && node tests/extract.mjs && npm run sast && npm run test",
+    "paket": "rm -rf build rechenkran-upload.zip && mkdir -p build/rechenkran && cp index.html deploy/.htaccess build/rechenkran/ && cp deploy/LIESMICH.txt build/ && cd build && zip -qrX ../rechenkran-upload.zip LIESMICH.txt rechenkran && cd .. && rm -rf build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

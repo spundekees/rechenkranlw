@@ -2,7 +2,7 @@
 
 Lernspiel für Grundschulkinder. Am Kran hängt eine Kiste mit einer Rechenaufgabe. Die Kinder fahren den Kran über den Laster mit dem richtigen Ergebnis und setzen die Kiste dort ab.
 
-**Online spielen:** https://spundekees.github.io/rechenkranlw/
+**Online spielen:** https://digiscreen-mtk.de/rechenkran/
 Offline genügt es, `index.html` im Browser zu öffnen. Es braucht keine Installation und kein Internet.
 
 ## Was man üben kann
@@ -97,7 +97,7 @@ Ein schlichter Einmaleins-Test mit großen Antwortknöpfen und hohem Kontrast, g
 **Ergebnis und Übungsempfehlung für das Kind**
 - Am Ende sieht das Kind den Gesamtwert und jede Reihe mit Anzahl und Prozent. Dazu gibt es eine Rückmeldung: grün (ab 90 %) mit Lob, gelb (70–89 %) mit wohlwollendem Lob und dem Hinweis auf kleine Lücken, rot (unter 70 %) mit „Hier musst du noch üben.“
 - Über **„Jetzt üben“** zeigt ein Übergabe-Dialog, was das Kind üben soll. Danach startet er den Rechenkran genau mit diesen Reihen und Rechenarten: zuerst die roten Reihen, sonst die gelben, sonst alle gemischt. Abschaltbar in den Einstellungen („Nach dem Test üben“).
-- Der Rechenkran wird dafür über GitHub Pages geöffnet: `https://spundekees.github.io/rechenkranlw/?rows=7,8&ops=mul,div&count=20&from=test`. Die Übung dort wird nicht in LearningView gespeichert. GitHub Pages muss für dieses Repo eingeschaltet sein.
+- Der Rechenkran wird dafür vom Server der Schule in Deutschland geöffnet (Hetzner): `https://digiscreen-mtk.de/rechenkran/?rows=7,8&ops=mul,div&count=20&from=test`. Die Übung dort wird nicht in LearningView gespeichert. Hochladen: siehe `deploy/LIESMICH.txt`.
 
 
 📄 **Anleitung für Lehrkräfte (PDF):** [Anleitung-Einmaleins-Test.pdf](Anleitung-Einmaleins-Test.pdf)

@@ -38,7 +38,7 @@ test('Schüler: Test mit Fehlern in der 7er-Reihe, Ergebnis mit Prozent, Rückme
   // Übergabe an den Rechenkran: nur die rote Reihe, nur Mal
   await lv.frame.click('text=Jetzt üben');
   assert.match(await lv.frame.textContent('main'), /Auf zum Rechenkran!.*7er-Reihe/s);
-  assert.equal(await lv.frame.getAttribute('a.big-btn', 'href'), 'https://spundekees.github.io/rechenkranlw/?rows=7&ops=mul&count=20&from=test');
+  assert.equal(await lv.frame.getAttribute('a.big-btn', 'href'), 'https://digiscreen-mtk.de/rechenkran/?rows=7&ops=mul&count=20&from=test');
   assert.deepEqual(lv.errors, []);
   await lv.ctx.close();
 });

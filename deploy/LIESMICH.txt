@@ -1,0 +1,27 @@
+RECHENKRAN – HOCHLADEN AUF DEN SERVER
+=====================================
+
+Ziel-Adresse: https://digiscreen-mtk.de/rechenkran/
+
+1. Den Ordner "rechenkran" aus dieser ZIP-Datei in das Hauptverzeichnis der Website
+   digiscreen-mtk.de hochladen (z. B. per FTP/SFTP oder Dateimanager im Hetzner-Panel).
+   Danach liegen dort:
+     rechenkran/index.html     – das Spiel (eine Datei, lädt nichts von anderen Servern)
+     rechenkran/.htaccess      – Sicherheits-Einstellungen (Datei beginnt mit einem Punkt;
+                                 manche Programme zeigen sie erst nach "versteckte Dateien anzeigen")
+   LIESMICH.txt muss nicht hochgeladen werden.
+
+2. Prüfen: https://digiscreen-mtk.de/rechenkran/ im Browser öffnen.
+   Und: https://digiscreen-mtk.de/rechenkran/?rows=7,8&ops=mul&count=20&from=test
+   → Es muss "Deine Übung nach dem Test: … 7er- und 8er-Reihe" erscheinen.
+
+3. Im Hetzner-Panel einstellen (Datenschutz):
+   - HTTPS / SSL-Zertifikat aktivieren und "HTTPS erzwingen" einschalten.
+   - Zugriffs-Logs: IP-Adressen kürzen (anonymisieren) oder Logs abschalten bzw. kurze
+     Löschfrist (z. B. 7 Tage) wählen.
+   - Auftragsverarbeitungsvertrag (AVV) mit Hetzner abschließen (falls noch nicht geschehen).
+
+4. Falls nach dem Hochladen "Internal Server Error" erscheint: .htaccess wieder löschen
+   (dann unterstützt der Server die Einstellungen nicht) und Bescheid geben.
+
+Bei Updates: nur rechenkran/index.html ersetzen.

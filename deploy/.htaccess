@@ -1,0 +1,15 @@
+# Rechenkran – Einstellungen für den Webserver (Apache). Andere Webserver ignorieren diese Datei.
+
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_headers.c>
+  # Nur eigene Inhalte, keine externen Skripte, Schriften, Bilder oder Verbindungen.
+  # 'unsafe-inline' ist nötig, weil Skript und Gestaltung in index.html stehen (eine Datei, keine Abhängigkeiten).
+  # Kein frame-ancestors: Der Rechenkran darf in LearningView angezeigt werden („Jetzt üben“ im 1·1-Test).
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+  Header always set X-Content-Type-Options "nosniff"
+  # Keine Herkunftsadresse an andere Seiten weitergeben
+  Header always set Referrer-Policy "no-referrer"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+</IfModule>

@@ -213,7 +213,7 @@ const lvSend = (m) => { if (IN_FRAME) window.parent.postMessage(m, LV_ORIGIN); }
 // Einstellungen der Lehrperson (appTemplate)
 const DEFAULT_CFG = { version: 1, rows: [1,2,3,4,5,6,7,8,9,10], ops: ['mul'], perRow: 10, attempts: 'multi', showResult: true, feedback: false, practice: true };
 // Hier liegt die Übung „Rechenkran“, die nach dem Test mit den passenden Reihen geöffnet wird
-const PRACTICE_URL = 'https://spundekees.github.io/rechenkranlw/';
+const PRACTICE_URL = 'https://digiscreen-mtk.de/rechenkran/';   // Hetzner-Server in Deutschland (siehe docs/DATENSCHUTZ.md)
 let cfg = { ...DEFAULT_CFG };
 let cfgSet = false;
 /* ---------- Eingabeprüfung ----------

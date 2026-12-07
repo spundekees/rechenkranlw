@@ -370,12 +370,13 @@ Eine Aufgabe gilt nicht als abgeschlossen, wenn:
 # Projektkontext: Rechenkran für LearningView
 
 ## ⚠️ Offene Aufgabe – bei jeder Sitzung daran erinnern
-**Umzug der Übung auf den Hetzner-Server.** Solange `PRACTICE_URL` in `einmaleins-test.html` auf
-`spundekees.github.io` zeigt, landen Kinder bei „Jetzt üben“ auf GitHub Pages (IP-Adresse geht in die USA,
-siehe `docs/DATENSCHUTZ.md`). Den Nutzer in **jeder** Sitzung kurz daran erinnern, bis der Umzug erledigt ist.
-Erledigt ist er, wenn: Rechenkran auf dem Hetzner-Server per HTTPS erreichbar, AVV mit Hetzner abgeschlossen,
-Server-Logs ohne volle IP-Adressen bzw. mit kurzer Löschfrist, `PRACTICE_URL` umgestellt, Doku angepasst.
-Danach diesen Abschnitt entfernen.
+**Umzug der Übung auf den Hetzner-Server** (`https://digiscreen-mtk.de/rechenkran/`). Erledigt (Dezember 2026):
+`PRACTICE_URL` umgestellt, Doku angepasst, Upload-Paket (`deploy/`). **Noch offen**, bis der Nutzer es bestätigt:
+1. `rechenkran/index.html` und `.htaccess` hochgeladen und unter der Adresse per HTTPS erreichbar (HTTPS erzwungen),
+2. AVV mit Hetzner abgeschlossen,
+3. Server-Logs ohne volle IP-Adressen bzw. mit kurzer Löschfrist,
+4. GitHub Pages für dieses Repo abgeschaltet (empfohlen).
+Den Nutzer in **jeder** Sitzung kurz an die offenen Punkte erinnern; erledigte Punkte hier streichen, danach den Abschnitt entfernen.
 
 Antworte und kommentiere auf **Deutsch**. Zielgruppe: Grundschulkinder und ihre Lehrkräfte.
 
@@ -392,5 +393,6 @@ Antworte und kommentiere auf **Deutsch**. Zielgruppe: Grundschulkinder und ihre 
 - Secret-Scan: Gitleaks. Ergebnisse und OWASP-Bewertung in `docs/SICHERHEIT.md`; Datenschutz in `docs/DATENSCHUTZ.md`.
 
 ## Veröffentlichen
-- `main` wird über GitHub Pages veröffentlicht (`https://spundekees.github.io/rechenkranlw/`). Änderungen zuerst auf einem eigenen Zweig; nach `main` erst nach vollständiger Testsuite.
+- Änderungen zuerst auf einem eigenen Zweig; nach `main` erst nach vollständiger Testsuite.
+- Der Rechenkran für „Jetzt üben“ liegt auf dem Hetzner-Server `https://digiscreen-mtk.de/rechenkran/`. Upload-Paket: `index.html` + `deploy/.htaccess` als `rechenkran/` zippen (Anleitung `deploy/LIESMICH.txt`). Bei jeder Änderung an `index.html` ein neues Paket erzeugen.
 - Lehrkräfte laden die HTML-Dateien in LearningView hoch (Abgabeform „keine“). Anleitung: `Anleitung-Einmaleins-Test.pdf`.

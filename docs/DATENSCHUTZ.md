@@ -23,17 +23,18 @@ personenbezogenen Daten (siehe [LOGGING.md](LOGGING.md)).
 | Dienst | Wann | Welche Daten |
 |---|---|---|
 | **LearningView** (PH Schwyz) | immer in LearningView | alle Speicherstände; Verantwortung und Vertrag wie bei der übrigen Nutzung von LearningView |
-| **GitHub Pages** (GitHub Inc. / Microsoft, USA) | Aufruf von `spundekees.github.io` – also bei Nutzung ohne LearningView **und** wenn ein Kind im 1·1-Test auf **„Jetzt üben“** tippt | Beim Laden der Seite übermittelt der Browser technisch die **IP-Adresse** und Browserdaten an GitHub. GitHub protokolliert IP-Adressen. Es werden **keine** Ergebnisse oder Namen übertragen; die Adresse enthält nur die zu übenden Reihen (z. B. `?rows=7,8&ops=mul`). |
+| **Hetzner** (Webserver `digiscreen-mtk.de`, Deutschland) | wenn ein Kind im 1·1-Test auf **„Jetzt üben“** tippt bzw. den Rechenkran unter `https://digiscreen-mtk.de/rechenkran/` öffnet | Beim Laden der Seite übermittelt der Browser technisch die **IP-Adresse** und Browserdaten an den Webserver. Es werden **keine** Ergebnisse oder Namen übertragen; die Adresse enthält nur die zu übenden Reihen (z. B. `?rows=7,8&ops=mul`). Die Seite lädt nichts von anderen Servern und gibt keine Herkunftsadresse weiter (`deploy/.htaccess`). |
+| **GitHub Pages** (GitHub Inc. / Microsoft, USA) | nur noch, wenn jemand die alte Adresse `spundekees.github.io/rechenkranlw` direkt aufruft. Der 1·1-Test verweist seit Dezember 2026 nicht mehr dorthin. | IP-Adresse und Browserdaten an GitHub. Empfehlung: GitHub Pages für dieses Repo abschalten, sobald der Hetzner-Server läuft. |
 
-🗓️ **Entscheidung (Dezember 2026):** Die Übung soll auf einen **Hetzner-Server** (Deutschland) umziehen. Bis dahin gilt der Hinweis unten.
+🗓️ **Umzug (Dezember 2026):** „Jetzt üben“ führt auf den **Hetzner-Server** `https://digiscreen-mtk.de/rechenkran/`
+(Deutschland, keine Übermittlung in ein Drittland). Voraussetzungen, die die Schule sicherstellen muss:
+1. **Auftragsverarbeitungsvertrag (AVV)** mit Hetzner (Art. 28 DSGVO).
+2. **Server-Logs:** IP-Adressen kürzen bzw. kurze Löschfrist (z. B. 7 Tage) einstellen.
+3. **HTTPS** aktivieren und erzwingen.
+4. Eintrag im Verarbeitungsverzeichnis der Schule.
 
-⚠️ **Handlungsbedarf für die Schule:** Die Übermittlung der IP-Adresse an GitHub (Drittland USA) sollte mit dem
-Datenschutzbeauftragten geklärt werden. Alternativen:
-1. In den Einstellungen des 1·1-Tests **„Nach dem Test üben: nicht anbieten“** wählen. Dann wird GitHub nicht aufgerufen.
-2. Den Rechenkran **zusätzlich als eigene Aufgabe in LearningView** hochladen und die Kinder dort üben lassen.
-   Dann läuft alles in LearningView (und die Übung wird auch gespeichert).
-3. Den Rechenkran auf einem Server der Schule bzw. des Schulträgers bereitstellen und `PRACTICE_URL` in
-   `einmaleins-test.html` anpassen.
+Wer ganz ohne Webserver auskommen will, wählt in den Einstellungen des 1·1-Tests **„Nach dem Test üben: nicht
+anbieten“** oder lädt den Rechenkran zusätzlich als eigene Aufgabe in LearningView hoch.
 
 ## Löschkonzept
 
@@ -43,6 +44,7 @@ Datenschutzbeauftragten geklärt werden. Alternativen:
 | Begrenzung innerhalb des Speicherstands | Rechenkran: ältere Runden werden entfernt, wenn der Speicher (1 MiB) knapp wird. 1·1-Test: höchstens 200 Durchgänge werden ausgewertet. |
 | `localStorage` (nur ohne LearningView) | Browserdaten des Geräts löschen. Enthält nur Einstellungen. |
 | Logs | nur im Arbeitsspeicher des Browsers; weg beim Schließen. Heruntergeladene Log-Dateien löscht, wer sie gespeichert hat. |
+| Webserver-Logs Hetzner (IP-Adressen) | Löschfrist bzw. IP-Kürzung im Hetzner-Panel einstellen (siehe oben). |
 | GitHub-Server-Logs (IP-Adressen) | liegen bei GitHub; Löschung nach deren Richtlinien, nicht durch die Schule steuerbar. |
 
 ## Besondere Kategorien (Art. 9 DSGVO)

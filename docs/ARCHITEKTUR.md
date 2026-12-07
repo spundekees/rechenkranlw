@@ -28,7 +28,7 @@ index.html (Rechenkran)              einmaleins-test.html (1·1-Test)
  ├─ Spiel / Aufgabenlogik             ├─ Test / Auswertung nach Reihen
  └─ LearningView-Anbindung            └─ LearningView-Anbindung
         │                                    │ „Jetzt üben“: Link mit ?rows=…&ops=…
-        └──────────── GitHub Pages ◄─────────┘
+        └──── Hetzner-Server (digiscreen-mtk.de/rechenkran) ◄──┘
 ```
 
 Daten liegen ausschließlich in LearningView (`answerData` pro Kind und Aufgabe, `appTemplate` pro Aufgabe).

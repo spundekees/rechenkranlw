@@ -6,8 +6,13 @@ Options -Indexes
 <IfModule mod_headers.c>
   # Nur eigene Inhalte, keine externen Skripte, Schriften, Bilder oder Verbindungen.
   # 'unsafe-inline' ist nötig, weil Skript und Gestaltung in index.html stehen (eine Datei, keine Abhängigkeiten).
-  # Kein frame-ancestors: Der Rechenkran darf in LearningView angezeigt werden („Jetzt üben“ im 1·1-Test).
-  Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+  # frame-ancestors: Der Rechenkran darf nur auf dieser Website und in LearningView eingebettet werden
+  # („Jetzt üben“ im 1·1-Test öffnet ihn im LearningView-Fenster). Browser richten sich dann nach dieser Regel
+  # und nicht mehr nach X-Frame-Options.
+  Header always set Content-Security-Policy "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' https://learningview.org https://www.learningview.org"
+  # Hetzner setzt standardmäßig X-Frame-Options: SAMEORIGIN; das würde LearningView ausschließen.
+  Header always unset X-Frame-Options
+  Header unset X-Frame-Options
   Header always set X-Content-Type-Options "nosniff"
   # Keine Herkunftsadresse an andere Seiten weitergeben
   Header always set Referrer-Policy "no-referrer"

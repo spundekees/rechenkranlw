@@ -69,3 +69,39 @@ test('Debug-Log lässt sich unter der CSP herunterladen', async () => {
   assert.deepEqual(s.csp, []);
   await s.ctx.close();
 });
+
+test('Rechenkran lässt sich im LearningView-Fenster öffnen, auch wenn der Server X-Frame-Options: SAMEORIGIN sendet', async () => {
+  assert.match(headers['Content-Security-Policy'], /frame-ancestors 'self' https:\/\/learningview\.org/);
+  const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+  const url = `${HOST}/rechenkran/?rows=7,8&ops=mul&count=12&from=test`;
+  await ctx.route('**/*', route => {
+    const u = route.request().url();
+    if (u.startsWith(`${HOST}/rechenkran/`)) return route.fulfill({ contentType: 'text/html; charset=utf-8', headers: { ...headers, 'X-Frame-Options': 'SAMEORIGIN' }, body: page });
+    if (u.startsWith('https://learningview.org/')) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><iframe src="${url}" style="width:1000px;height:700px"></iframe>` });
+    return route.fulfill({ status: 404, body: '' });
+  });
+  const p = await ctx.newPage();
+  await p.goto('https://learningview.org/app/');
+  await sleep(800);
+  const frame = p.frames().find(f => f.url().startsWith(`${HOST}/rechenkran/`));
+  assert.ok(frame, 'Rechenkran-Fenster vorhanden');
+  assert.match(await frame.textContent('#lvFixed'), /Deine Übung nach dem Test/, 'Rechenkran wird im LearningView-Fenster angezeigt');
+  await ctx.close();
+});
+
+test('Fremde Seiten dürfen den Rechenkran nicht einbetten', async () => {
+  const ctx = await browser.newContext();
+  await ctx.route('**/*', route => {
+    const u = route.request().url();
+    if (u.startsWith(`${HOST}/rechenkran/`)) return route.fulfill({ contentType: 'text/html; charset=utf-8', headers, body: page });
+    return route.fulfill({ contentType: 'text/html; charset=utf-8', body: `<!doctype html><iframe src="${HOST}/rechenkran/"></iframe>` });
+  });
+  const p = await ctx.newPage();
+  await p.goto('https://example.org/');
+  await sleep(800);
+  const frame = p.frames().find(f => f.url().startsWith(`${HOST}/rechenkran/`));
+  const shown = frame ? await frame.evaluate(() => !!document.querySelector('#menu')).catch(() => false) : false;
+  assert.equal(shown, false, 'auf fremden Seiten blockiert');
+  await ctx.close();
+});
+

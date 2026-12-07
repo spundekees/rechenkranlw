@@ -24,4 +24,8 @@ Ziel-Adresse: https://digiscreen-mtk.de/rechenkran/
 4. Falls nach dem Hochladen "Internal Server Error" erscheint: .htaccess wieder löschen
    (dann unterstützt der Server die Einstellungen nicht) und Bescheid geben.
 
-Bei Updates: nur rechenkran/index.html ersetzen.
+Bei Updates: rechenkran/index.html ersetzen; .htaccess nur, wenn sie sich geändert hat.
+
+Hinweis: Hetzner sendet standardmäßig "X-Frame-Options: SAMEORIGIN". Die .htaccess erlaubt
+stattdessen das Einbetten nur in LearningView (frame-ancestors). Ohne diese .htaccess startet der
+Rechenkran nach dem 1·1-Test in LearningView nicht.

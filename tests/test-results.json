@@ -1,6 +1,6 @@
 {
   "tests/einmaleins-test.test.mjs": {
-    "last_test": "2026-12-07T17:57:21",
+    "last_test": "2026-12-07T19:18:43",
     "result": "passed",
     "hash": "d23b26f1a428babe878c8605d92f9e7a08a908f66dd4d5480155c57543f6f9da",
     "deps": [
@@ -8,7 +8,7 @@
     ]
   },
   "tests/rechenkran-lv.test.mjs": {
-    "last_test": "2026-12-07T17:58:17",
+    "last_test": "2026-12-07T19:19:39",
     "result": "passed",
     "hash": "a6ad11ca6f8f534feef117f4c3dfbb4bf04bd9e643387b720bfe82301452db84",
     "deps": [
@@ -16,7 +16,7 @@
     ]
   },
   "tests/rechenkran.test.mjs": {
-    "last_test": "2026-12-07T17:59:24",
+    "last_test": "2026-12-07T19:20:46",
     "result": "passed",
     "hash": "03b72b84c2c222dcc6e44f62b119b5fa7f5f3bb1df2bbbe8d1f9d4eac187f037",
     "deps": [
@@ -24,7 +24,7 @@
     ]
   },
   "tests/zr1000.test.mjs": {
-    "last_test": "2026-12-07T18:00:16",
+    "last_test": "2026-12-07T19:21:39",
     "result": "passed",
     "hash": "e8b1fcaa5425345bcaff90543b2d7e3733f6858bee080fe851523c8b0b827a04",
     "deps": [
@@ -32,9 +32,9 @@
     ]
   },
   "tests/deploy.test.mjs": {
-    "last_test": "2026-12-07T17:57:07",
+    "last_test": "2026-12-07T19:18:28",
     "result": "passed",
-    "hash": "39399f6812ba5b5ff25886d1810f97417da252ca413c74d47e5f6a5662320868",
+    "hash": "1823fb1c8d775115a1426e615e194213dd39d32a3bf3fb54bdf77a343c6f46a8",
     "deps": [
       "index.html",
       "deploy/.htaccess"

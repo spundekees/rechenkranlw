@@ -441,8 +441,6 @@
         </div>
         <h2 id="countTitle">Anzahl Aufgaben</h2>
         <div class="chips" id="countChips"></div>
-        <h2>Jahreszeit</h2>
-        <div class="chips" id="seasonChips"></div>
         <div class="startbar">
           <p class="poolinfo" id="poolInfo"></p>
           <button class="big" id="btnStart">Los geht's! ▶</button>
@@ -573,7 +571,7 @@ const settings = {
   rows: [2, 5, 10], mulOps: ['mul'],
   range: 20, addOps: ['plus', 'minus'], cross: ['ohne', 'mit'], types: ['ZE+E', 'ZE+ZE'],
   types1000: ['HZE+Z', 'HZE+ZE'], cross1000: ['ohne', 'zehner', 'hunderter'],   // Zahlenraum bis 1000
-  count: 20, sound: true, season: 'auto',
+  count: 20, sound: true,
 };
 /* ---------- Eingabeprüfung ----------
    Alles, was von außen kommt (localStorage, Adresse, LearningView-Einstellungen, Speicherstände),
@@ -582,7 +580,6 @@ const ALLOWED = Object.freeze({
   mode: ['mul', 'add'], mulOps: ['mul', 'div'], range: [10, 20, 100, 1000], addOps: ['plus', 'minus'],
   types1000: ['HZ+HZ', 'HZE+H', 'HZE+Z', 'HZE+E', 'HZE+ZE', 'HZE+HZE'], cross1000: ['ohne', 'zehner', 'hunderter'],
   cross: ['ohne', 'mit'], types: ['Z+Z', 'ZE+Z', 'ZE+E', 'ZE+ZE'], count: [12, 20, 32, 48],
-  season: ['auto', 'spring', 'summer', 'autumn', 'winter'],
 });
 const subsetOf = (v, allowed) => Array.isArray(v) ? [...new Set(v.filter(x => allowed.includes(x)))] : null;
 function sanitizeSettings(src) {
@@ -598,7 +595,6 @@ function sanitizeSettings(src) {
   const cross1000 = subsetOf(src.cross1000, ALLOWED.cross1000); if (cross1000) out.cross1000 = cross1000;
   if (ALLOWED.range.includes(Number(src.range))) out.range = Number(src.range);
   if (ALLOWED.count.includes(Number(src.count))) out.count = Number(src.count);
-  if (ALLOWED.season.includes(src.season)) out.season = src.season;
   if (typeof src.sound === 'boolean') out.sound = src.sound;
   return out;
 }
@@ -660,8 +656,6 @@ if (urlPreset) Object.assign(settings, sanitizeSettings(urlPreset));
 if (lvTemplate.settings) Object.assign(settings, lvTemplate.settings);   // bereits geprüft (applyTemplate)
 LOG.info('start', `Rechenkran gestartet, Modus: ${lvMode || (urlPreset ? 'eigenständig, Übung per Link' : 'eigenständig')}`);
 const PREF_KEYS = ['sound'];
-// In LearningView gibt es keine Jahreszeiten-Auswahl: immer automatisch nach Datum
-if (lvMode) settings.season = 'auto';
 const EXERCISE_KEYS = ['mode', 'rows', 'mulOps', 'range', 'addOps', 'cross', 'types', 'types1000', 'cross1000', 'count'];
 const pickKeys = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
 const saveSettings = () => {
@@ -714,7 +708,6 @@ const saveSettings = () => {
 
 /* ---------- Jahreszeiten ---------- */
 function currentSeason() {
-  if (settings.season !== 'auto') return settings.season;
   const m = new Date().getMonth();          // 0 = Januar
   return m >= 2 && m <= 4 ? 'spring' : m <= 7 && m >= 5 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter';
 }
@@ -1534,13 +1527,6 @@ function renderMenu() {
     { v: 'mit',  label: 'mit',  sub: s.range === 20 ? ex('8 + 5', '13 − 6') : ex('38 + 5', '42 − 7') },
   ], v => s.cross.includes(v), v => { s.cross = toggleIn(s.cross, v); });
 
-  // Jahreszeit
-  chipGroup($('#seasonChips'), [
-    { v: 'auto', label: '📅 Automatisch' }, { v: 'spring', label: '🌷 Frühling' }, { v: 'summer', label: '☀️ Sommer' },
-    { v: 'autumn', label: '🍂 Herbst' }, { v: 'winter', label: '❄️ Winter' },
-  ], v => s.season === v, v => { s.season = v; applySeason(); });
-  [...$('#seasonChips').children].forEach(b => b.classList.remove('big2'));
-
   // Anzahl
   chipGroup($('#countChips'), [12, 20, 32, 48].map(n => ({ v: n, label: String(n) })), v => s.count === v, v => { s.count = v; });
   [...$('#countChips').children].forEach(b => b.classList.remove('big2'));
@@ -1569,7 +1555,6 @@ function renderMenu() {
   ['#modeTabs', '#secMul', '#secAdd', '#countChips', '#countTitle'].forEach(sel => { if (locked) $(sel).style.display = 'none'; });
   if (locked) $('#poolInfo').textContent = `${settings.count} Aufgaben`;
   $('#lvChoiceBox').hidden = lvMode !== 'settings';
-  if (lvMode) { $('#seasonChips').style.display = 'none'; $('#seasonChips').previousElementSibling.style.display = 'none'; }
   if (lvMode === 'settings') {
     chipGroup($('#lvChoiceChips'), [
       { v: false, label: '🔒 Übung fest', sub: 'Kinder rechnen genau diese Übung' },
@@ -1735,7 +1720,6 @@ window.addEventListener('message', (event) => {
     LOG.info('lv', `Speicherstand geladen: ${lvState.rounds.length} Runden`);
     if (lvMode === 'student') {
       Object.assign(settings, pickKeys(lvState.prefs || {}, lvLocked() ? PREF_KEYS : [...PREF_KEYS, ...EXERCISE_KEYS]));
-      settings.season = 'auto';
       st.lvLoading = false; applySeason(); renderSound(); renderMenu();
     } else if (lvMode === 'studentReview') {
       showStudentReport(lvState.rounds);

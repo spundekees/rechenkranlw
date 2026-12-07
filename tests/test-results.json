@@ -1,6 +1,6 @@
 {
   "tests/einmaleins-test.test.mjs": {
-    "last_test": "2026-12-07T17:45:30",
+    "last_test": "2026-12-07T17:57:21",
     "result": "passed",
     "hash": "d23b26f1a428babe878c8605d92f9e7a08a908f66dd4d5480155c57543f6f9da",
     "deps": [
@@ -8,33 +8,33 @@
     ]
   },
   "tests/rechenkran-lv.test.mjs": {
-    "last_test": "2026-12-07T17:46:25",
+    "last_test": "2026-12-07T17:58:17",
     "result": "passed",
-    "hash": "19613cdea009ace59aa96f2e963fe77bb5bdbdce24ccd7eaf6b07f9f100293e1",
+    "hash": "a6ad11ca6f8f534feef117f4c3dfbb4bf04bd9e643387b720bfe82301452db84",
     "deps": [
       "index.html"
     ]
   },
   "tests/rechenkran.test.mjs": {
-    "last_test": "2026-12-07T17:47:33",
+    "last_test": "2026-12-07T17:59:24",
     "result": "passed",
-    "hash": "75184ffa3f903e4f7521b870c88b329574d8cfda2dd901ddafca3014ced1734f",
+    "hash": "03b72b84c2c222dcc6e44f62b119b5fa7f5f3bb1df2bbbe8d1f9d4eac187f037",
     "deps": [
       "index.html"
     ]
   },
   "tests/zr1000.test.mjs": {
-    "last_test": "2026-12-07T17:48:25",
+    "last_test": "2026-12-07T18:00:16",
     "result": "passed",
-    "hash": "dcee43e2eafb051992a03c80b24649ed2c0ab0d498e7d5d70c934df8f6b2dcc7",
+    "hash": "e8b1fcaa5425345bcaff90543b2d7e3733f6858bee080fe851523c8b0b827a04",
     "deps": [
       "index.html"
     ]
   },
   "tests/deploy.test.mjs": {
-    "last_test": "2026-12-07T17:45:15",
+    "last_test": "2026-12-07T17:57:07",
     "result": "passed",
-    "hash": "fe0b8f10ceeac7895c24f9e44ed9ed3b2b145c0be4cf057817f887ef5fcc254b",
+    "hash": "39399f6812ba5b5ff25886d1810f97417da252ca413c74d47e5f6a5662320868",
     "deps": [
       "index.html",
       "deploy/.htaccess"

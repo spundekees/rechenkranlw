@@ -12,7 +12,7 @@
 | Ansicht „Dunkel“/„Größer“ (1·1-Test) | im Speicherstand des Kindes | das Kind | ja, kann auf eine Sehbeeinträchtigung hindeuten (siehe unten) |
 | Einstellungen der Lehrkraft | LearningView (`appTemplate`, pro Aufgabe) | alle in der Aufgabe | nein |
 | Ergebnis in Prozent | LearningView (Aufgabenkachel) | Kind, Lehrkraft | ja |
-| Einstellungen (Reihen, Ton, Jahreszeit) bei Nutzung **ohne** LearningView | `localStorage` des Geräts | nur auf diesem Gerät | nein |
+| Einstellungen (Reihen, Ton) bei Nutzung **ohne** LearningView | `localStorage` des Geräts | nur auf diesem Gerät | nein |
 | Namen und IDs der Kinder | **nur in LearningView**. Die Anwendungen erhalten sie in der Klassenübersicht nach Zustimmung der Lehrkraft, zeigen sie an und **speichern sie nicht** | Lehrkraft | ja |
 
 **Datensparsamkeit:** In den Speicherständen stehen keine Namen und keine IDs. Die Logs enthalten keine

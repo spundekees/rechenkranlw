@@ -28,7 +28,7 @@ Offline genügt es, `index.html` im Browser zu öffnen. Es braucht keine Install
   - HZE ± HZE (456 + 278)
 - Übergang bis 1000 in drei frei kombinierbaren Stufen: ohne, mit Zehnerübergang (456 + 37), mit Hunderterübergang (456 + 78). Eine Aufgabe mit beiden Übergängen zählt als Hunderterübergang.
 
-**Jahreszeiten:** Der Hintergrund passt sich automatisch der Jahreszeit an: Frühling mit Kirschblüten, Sommer mit Vögeln, Herbst mit fallendem Laub, Winter mit Schnee und Schneemann. Im Menü lässt sich die Jahreszeit auch fest einstellen.
+**Jahreszeiten:** Der Hintergrund passt sich automatisch der Jahreszeit an: Frühling mit Kirschblüten, Sommer mit Vögeln, Herbst mit fallendem Laub, Winter mit Schnee und Schneemann. Eine Auswahl gibt es nicht.
 
 Gewählte Aufgabenarten kommen ungefähr gleich oft dran. Dazu wählt man 12, 20, 32 oder 48 Aufgaben. Die Einstellungen werden im Browser gespeichert.
 
@@ -60,7 +60,6 @@ Diese Version ist an die [Embed API von LearningView](https://learningview.org/e
 **Was gespeichert wird**
 - Pro Kind jede gespielte Runde: Datum, Übung, Anzahl Aufgaben, Fehler, sofort richtig gelöste Aufgaben, Dauer und die falsch gerechneten Aufgaben.
 - Abgebrochene Runden werden ebenfalls gespeichert und als „abgebrochen“ markiert.
-- Die Jahreszeit richtet sich in LearningView immer automatisch nach dem Datum. Die Kinder können sie nicht auswählen.
 - An LearningView gemeldet wird der Anteil der sofort richtig gelösten Aufgaben der letzten Runde. Er erscheint als Prozentwert auf der Aufgabenkachel.
 
 **Übung per Link vorgeben:** Mit `?rows=7,8&ops=mul,div&count=20` in der Adresse startet der Rechenkran direkt mit dieser Übung (Einmaleins, Reihen, Mal/Geteilt, Anzahl 12/20/32/48). Die Kinder können sie dann nicht ändern.

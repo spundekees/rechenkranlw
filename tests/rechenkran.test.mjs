@@ -66,7 +66,8 @@ test('Manipulierte Einstellungen im localStorage werden bereinigt', async () => 
   await page.evaluate((evil) => localStorage.setItem('rechenkran-v2', JSON.stringify({ mode: 'mul', rows: [evil, 4, 42], mulOps: ['mul', evil], count: evil, season: evil, __proto__: { x: 1 } })), EVIL);
   await page.reload();
   const s = await page.evaluate(() => ({ rows: settings.rows, ops: settings.mulOps, count: settings.count, season: settings.season }));
-  assert.deepEqual(s, { rows: [4], ops: ['mul'], count: 20, season: 'auto' });
+  assert.deepEqual(s, { rows: [4], ops: ['mul'], count: 20, season: undefined });
+  assert.equal(await page.locator('#seasonChips').count(), 0, 'keine Jahreszeiten-Auswahl');
   await page.click('#btnStart'); await sleep(1500);
   await page.evaluate(() => { moveCraneTo(0); drop(); }); await sleep(1500);
   assert.equal(await page.evaluate(() => window.__xss), undefined, 'kein Skript aus Eingaben ausgeführt');

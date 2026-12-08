@@ -371,11 +371,12 @@ Eine Aufgabe gilt nicht als abgeschlossen, wenn:
 
 ## ⚠️ Offene Aufgabe – bei jeder Sitzung daran erinnern
 **Umzug der Übung auf den Hetzner-Server** (`https://digiscreen-mtk.de/rechenkran/`). Erledigt (Dezember 2026):
-`PRACTICE_URL` umgestellt, Doku angepasst, Upload-Paket (`deploy/`). **Noch offen**, bis der Nutzer es bestätigt:
-1. `rechenkran/index.html` und `.htaccess` hochgeladen und unter der Adresse per HTTPS erreichbar (HTTPS erzwungen),
-2. AVV mit Hetzner abgeschlossen,
-3. Server-Logs ohne volle IP-Adressen bzw. mit kurzer Löschfrist,
-4. GitHub Pages für dieses Repo abgeschaltet (empfohlen).
+`PRACTICE_URL` umgestellt, Doku angepasst, Upload-Paket (`deploy/`); am 08.12.2026 geprüft: aktuelle `index.html` und
+`.htaccess` auf dem Server, HTTP leitet auf HTTPS um (301, HSTS), Einbetten in LearningView funktioniert.
+**Noch offen**, bis der Nutzer es bestätigt:
+1. AVV mit Hetzner abgeschlossen,
+2. Server-Logs ohne volle IP-Adressen bzw. mit kurzer Löschfrist,
+3. GitHub Pages für dieses Repo abgeschaltet (empfohlen).
 Den Nutzer in **jeder** Sitzung kurz an die offenen Punkte erinnern; erledigte Punkte hier streichen, danach den Abschnitt entfernen.
 
 Antworte und kommentiere auf **Deutsch**. Zielgruppe: Grundschulkinder und ihre Lehrkräfte.

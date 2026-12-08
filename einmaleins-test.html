@@ -201,7 +201,7 @@ const el = (tag, attrs = {}, ...kids) => {
   return e;
 };
 const view = $('#view');
-const opWord = { '·': 'mal', ':': 'geteilt durch' };
+const opWord = { '·': 'mal', ':': 'geteilt durch', '+': 'plus', '−': 'minus' };
 
 /* ---------- LearningView ---------- */
 const LV_ORIGIN = 'https://learningview.org';
@@ -211,7 +211,22 @@ const lvMode = LV && LV.mode ? LV.mode : (IN_FRAME ? 'student' : null);   // nul
 const lvSend = (m) => { if (IN_FRAME) window.parent.postMessage(m, LV_ORIGIN); };
 
 // Einstellungen der Lehrperson (appTemplate)
-const DEFAULT_CFG = { version: 1, rows: [1,2,3,4,5,6,7,8,9,10], ops: ['mul'], perRow: 10, attempts: 'multi', showResult: true, feedback: false, practice: true };
+const DEFAULT_CFG = { version: 1, mode: 'mul', rows: [1,2,3,4,5,6,7,8,9,10], ops: ['mul'], areas: ['Z10', 'Z20o', 'Z20m'], addOps: ['plus', 'minus'],
+  perRow: 10, attempts: 'multi', showResult: true, feedback: false, practice: true };
+// Bereiche für Plus & Minus (gleiche Regeln wie im Rechenkran: Zahlenraum, Aufgabenart, Zehnerübergang)
+const AREAS = ['Z10', 'Z20o', 'Z20m', 'E_o', 'E_m', 'ZE_o', 'ZE_m'];
+const AREA_INFO = Object.freeze({
+  Z10:  { label: 'bis 10', short: 'bis 10', range: 10 },
+  Z20o: { label: 'bis 20 ohne Übergang', short: 'bis 20 o.', range: 20, cross: 'ohne' },
+  Z20m: { label: 'bis 20 mit Übergang', short: 'bis 20 m.', range: 20, cross: 'mit' },
+  E_o:  { label: 'ZE ± E ohne Übergang', short: 'ZE±E o.', range: 100, type: 'ZE+E', cross: 'ohne' },
+  E_m:  { label: 'ZE ± E mit Übergang', short: 'ZE±E m.', range: 100, type: 'ZE+E', cross: 'mit' },
+  ZE_o: { label: 'ZE ± ZE ohne Übergang', short: 'ZE±ZE o.', range: 100, type: 'ZE+ZE', cross: 'ohne' },
+  ZE_m: { label: 'ZE ± ZE mit Übergang', short: 'ZE±ZE m.', range: 100, type: 'ZE+ZE', cross: 'mit' },
+});
+const OP_KEY = { '·': 'mul', ':': 'div', '+': 'plus', '−': 'minus' };
+const OP_LABEL = { mul: 'Mal', div: 'Geteilt', plus: 'Plus', minus: 'Minus' };
+const MUL_OPS = ['mul', 'div'], ADD_OPS = ['plus', 'minus'];
 // Hier liegt die Übung „Rechenkran“, die nach dem Test mit den passenden Reihen geöffnet wird
 const PRACTICE_URL = 'https://digiscreen-mtk.de/rechenkran/';   // Hetzner-Server in Deutschland (siehe docs/DATENSCHUTZ.md)
 let cfg = { ...DEFAULT_CFG };
@@ -225,23 +240,32 @@ function parseJSON(text, what) {
 }
 const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 const rowsOf = (v) => Array.isArray(v) ? [...new Set(v.map(Number).filter(n => isInt(n, 1, 10)))].sort((a, b) => a - b) : [];
+const areasOf = (v) => Array.isArray(v) ? AREAS.filter(k => v.includes(k)) : [];
 function sanitizeCfg(o) {
-  if (!o || typeof o !== 'object' || !Array.isArray(o.rows)) return null;
-  const ops = Array.isArray(o.ops) ? ['mul', 'div'].filter(k => o.ops.includes(k)) : DEFAULT_CFG.ops;
+  if (!o || typeof o !== 'object' || (!Array.isArray(o.rows) && o.mode !== 'add')) return null;
+  const ops = Array.isArray(o.ops) ? MUL_OPS.filter(k => o.ops.includes(k)) : DEFAULT_CFG.ops;
   return {
-    version: 1, rows: rowsOf(o.rows), ops,
+    version: 1, mode: o.mode === 'add' ? 'add' : 'mul',
+    rows: Array.isArray(o.rows) ? rowsOf(o.rows) : DEFAULT_CFG.rows.slice(), ops,
+    areas: Array.isArray(o.areas) ? areasOf(o.areas) : DEFAULT_CFG.areas.slice(),
+    addOps: Array.isArray(o.addOps) ? ADD_OPS.filter(k => o.addOps.includes(k)) : DEFAULT_CFG.addOps.slice(),
     perRow: [10, 5, 3].includes(o.perRow) ? o.perRow : DEFAULT_CFG.perRow,
     attempts: o.attempts === 'once' ? 'once' : 'multi',
     showResult: o.showResult !== false, feedback: o.feedback === true, practice: o.practice !== false,
   };
 }
 function sanitizeTask(t) {
-  if (!t || typeof t !== 'object' || !['·', ':'].includes(t.op)) return null;
-  const { a, b, ans, row } = t;
-  if (![a, b, ans].every(v => isInt(v, 0, 100)) || !isInt(row, 1, 10)) return null;
-  if (t.op === '·' ? a * b !== ans : b === 0 || a / b !== ans) return null;
+  if (!t || typeof t !== 'object' || !Object.prototype.hasOwnProperty.call(OP_KEY, t.op)) return null;
+  const { a, b, ans } = t;
+  if (![a, b, ans].every(v => isInt(v, 0, 100))) return null;
   const opts = Array.isArray(t.opts) ? t.opts.filter(v => isInt(v, 0, 100)).slice(0, 4) : [];
-  return { a, op: t.op, b, ans, row, opts };
+  if (t.op === '+' || t.op === '−') {
+    if ((t.op === '+' ? a + b : a - b) !== ans || !AREAS.includes(t.area)) return null;
+    return { a, op: t.op, b, ans, area: t.area, opts };
+  }
+  if (!isInt(t.row, 1, 10)) return null;
+  if (t.op === '·' ? a * b !== ans : b === 0 || a / b !== ans) return null;
+  return { a, op: t.op, b, ans, row: t.row, opts };
 }
 function sanitizeAttempt(at) {
   if (!at || typeof at !== 'object' || !Array.isArray(at.tasks) || !Array.isArray(at.answers)) return null;
@@ -251,9 +275,10 @@ function sanitizeAttempt(at) {
     given: x && isInt(x.given, 0, 100) ? x.given : -1,
     ms: x && Number.isFinite(x.ms) && x.ms >= 0 ? Math.min(Math.round(x.ms), 3600000) : 0,
   }));
+  const mode = at.mode === 'add' ? 'add' : 'mul';   // ältere Speicherstände: Einmaleins
   return {
-    t: typeof at.t === 'string' ? at.t.slice(0, 40) : '', rows: rowsOf(at.rows),
-    ops: Array.isArray(at.ops) ? ['mul', 'div'].filter(k => at.ops.includes(k)) : [], tasks, answers, done: at.done === true,
+    t: typeof at.t === 'string' ? at.t.slice(0, 40) : '', mode, rows: rowsOf(at.rows), areas: areasOf(at.areas),
+    ops: Array.isArray(at.ops) ? (mode === 'add' ? ADD_OPS : MUL_OPS).filter(k => at.ops.includes(k)) : [], tasks, answers, done: at.done === true,
   };
 }
 function sanitizeData(o) {
@@ -267,7 +292,7 @@ function sanitizeData(o) {
 }
 function loadCfg(text) {
   const c = sanitizeCfg(parseJSON(text, 'appTemplate'));
-  if (c) { cfg = { ...DEFAULT_CFG, ...c }; cfgSet = true; LOG.info('einstellungen', `Test eingerichtet: ${cfg.rows.length} Reihen, ${cfg.ops.join('+')}, ${cfg.perRow} je Reihe`); }
+  if (c) { cfg = { ...DEFAULT_CFG, ...c }; cfgSet = true; LOG.info('einstellungen', cfg.mode === 'add' ? `Test eingerichtet: Plus/Minus, ${cfg.areas.length} Bereiche, ${cfg.addOps.join('+')}, ${cfg.perRow} je Bereich` : `Test eingerichtet: ${cfg.rows.length} Reihen, ${cfg.ops.join('+')}, ${cfg.perRow} je Reihe`); }
 }
 loadCfg(LV && LV.appTemplate);
 
@@ -286,9 +311,42 @@ $('#btnContrast').onclick = () => { data.prefs.dark = !data.prefs.dark; applyPre
 $('#btnBig').onclick = () => { data.prefs.big = !data.prefs.big; applyPrefs(); persist(); };
 
 /* ---------- Aufgaben ---------- */
+// Plus & Minus: alle Aufgaben eines Bereichs (gleiche Definitionen wie buildPool im Rechenkran)
+const isTen = (n) => n % 10 === 0;
+const isZE = (n) => n > 10 && n < 100 && !isTen(n);
+function crossesAdd(op, a, b, type) {
+  if (op === '+') { const s = a % 10 + b % 10; return s > 10 || (s === 10 && type === 'ZE+ZE'); }
+  return a % 10 < b % 10;
+}
+function poolAdd(area, op) {
+  const info = AREA_INFO[area], out = [];
+  const add = (a, b) => out.push({ a, op, b, ans: op === '+' ? a + b : a - b, area });
+  const crossOk = (a, b) => !info.cross || (crossesAdd(op, a, b, info.type) ? 'mit' : 'ohne') === info.cross;
+  if (info.range === 10) {
+    for (let a = 0; a <= 10; a++) for (let b = 1; b <= 10; b++) {
+      if (op === '+' && a >= 1 && a + b <= 10) add(a, b);
+      if (op === '−' && b <= a) add(a, b);
+    }
+  } else if (info.range === 20) {
+    for (let a = 1; a <= 20; a++) for (let b = 1; b <= 19; b++) {
+      if (op === '+' && a + b <= 20 && a + b > 10 && crossOk(a, b)) add(a, b);
+      if (op === '−' && a > 10 && b < a && b <= 10 && crossOk(a, b)) add(a, b);
+    }
+  } else {
+    for (let a = 11; a <= 100; a++) for (let b = 1; b <= 89; b++) {
+      if (info.type === 'ZE+E' && b >= 10) continue;
+      if (info.type === 'ZE+ZE' && !isZE(b)) continue;
+      if (op === '+' && isZE(a) && a + b <= 100 && crossOk(a, b)) add(a, b);
+      if (op === '−' && b < a && (isZE(a) || (isTen(a) && (info.type === 'ZE+E' || a < 100))) && crossOk(a, b)) add(a, b);
+    }
+  }
+  return out;
+}
 function makeTasks(c) {
   const tasks = [];
-  c.rows.forEach(r => {
+  if (c.mode === 'add') {
+    c.areas.forEach(area => c.addOps.forEach(o => tasks.push(...shuffle(poolAdd(area, o === 'plus' ? '+' : '−')).slice(0, c.perRow))));
+  } else c.rows.forEach(r => {
     const ks = shuffle([1,2,3,4,5,6,7,8,9,10]).slice(0, c.perRow);
     ks.forEach(k => {
       if (c.ops.includes('mul')) tasks.push(Math.random() < .5 ? { a: r, op: '·', b: k, ans: r * k, row: r } : { a: k, op: '·', b: r, ans: r * k, row: r });
@@ -304,18 +362,22 @@ function makeTasks(c) {
   tasks.forEach(t => t.opts = makeOptions(t));
   return tasks;
 }
+const maxOf = (t) => t.area ? AREA_INFO[t.area].range : (t.op === '·' ? 100 : 10);
 function makeOptions(t) {
   const ans = t.ans, set = new Set([ans]);
   let near;
   if (t.op === '·') near = [t.a * (t.b + 1), t.a * (t.b - 1), (t.a + 1) * t.b, (t.a - 1) * t.b, ans + 1, ans - 1, ans + 10, ans - 10];
-  else near = [ans + 1, ans - 1, ans + 2, ans - 2, t.b];
-  const max = t.op === '·' ? 100 : 10, min = t.op === '·' ? 0 : 1;
+  else if (t.op === ':') near = [ans + 1, ans - 1, ans + 2, ans - 2, t.b];
+  else near = [ans + 1, ans - 1, ans + 2, ans - 2, ans + 10, ans - 10, ...(t.op === '−' ? [t.a + t.b] : [])];   // typische Fehler
+  const max = maxOf(t), min = t.op === ':' ? 1 : 0;
   for (const n of shuffle(near)) { if (set.size >= 4) break; if (Number.isInteger(n) && n >= min && n <= max && n !== ans) set.add(n); }
   for (let n = min; set.size < 4; n++) set.add(n);
   return [...set].sort((x, y) => x - y);   // aufsteigend: leichter zu finden
 }
 const taskText = (t) => `${t.a} ${t.op} ${t.b}`;
-const countFor = (c) => c.rows.length * c.perRow * c.ops.length;
+const countFor = (c) => c.mode === 'add' ? c.areas.reduce((n, a) => n + c.addOps.reduce((m, o) => m + Math.min(c.perRow, poolAdd(a, o === 'plus' ? '+' : '−').length), 0), 0)
+  : c.rows.length * c.perRow * c.ops.length;
+const testName = (mode) => mode === 'add' ? 'Plus-Minus-Test' : 'Einmaleins-Test';
 
 /* ---------- Speichern (nacheinander, auf "SAVED" warten) ---------- */
 const saver = { busy: false, dirty: false, timer: null };
@@ -382,11 +444,25 @@ function chipRow(items, isOn, onClick) {
 const toggleIn = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v].sort((a, b) => a - b);
 function showSettings() {
   $('#prog').textContent = '';
+  applyTitle();
   const n = countFor(cfg);
-  const ok = cfg.rows.length && cfg.ops.length;
+  const ok = cfg.mode === 'add' ? cfg.areas.length && cfg.addOps.length : cfg.rows.length && cfg.ops.length;
   const kids = [];
   if (lvMode === 'settings') kids.push(el('div', { class: 'note' }, '⚙️ Einstellungen für diese Aufgabe. Alles wird automatisch gespeichert.'));
-  kids.push(
+  kids.push(el('h2', {}, 'Testart'),
+    chipRow([{ v: 'mul', label: 'Einmaleins', sub: '· und :' }, { v: 'add', label: 'Plus & Minus', sub: '+ und −' }], v => cfg.mode === v, v => { cfg.mode = v; }));
+  if (cfg.mode === 'add') kids.push(
+    el('h2', {}, 'Bereiche'),
+    chipRow(AREAS.map(k => ({ v: k, label: AREA_INFO[k].label })), v => cfg.areas.includes(v), v => { cfg.areas = AREAS.filter(k => k === v ? !cfg.areas.includes(k) : cfg.areas.includes(k)); }),
+    el('div', { class: 'chips', style: 'margin-top:10px' },
+      el('button', { class: 'chip', onclick: () => { cfg.areas = AREAS.slice(); saveCfg(); showSettings(); } }, 'Alle'),
+      el('button', { class: 'chip', onclick: () => { cfg.areas = []; saveCfg(); showSettings(); } }, 'Keine')),
+    el('h2', {}, 'Rechenart'),
+    chipRow([{ v: 'plus', label: 'Plus +' }, { v: 'minus', label: 'Minus −' }], v => cfg.addOps.includes(v), v => { cfg.addOps = ADD_OPS.filter(k => k === v ? !cfg.addOps.includes(k) : cfg.addOps.includes(k)); }),
+    el('h2', {}, 'Aufgaben je Bereich'),
+    chipRow([{ v: 10, label: '10' }, { v: 5, label: '5' }, { v: 3, label: '3' }], v => cfg.perRow === v, v => { cfg.perRow = v; }),
+  );
+  else kids.push(
     el('h2', {}, 'Reihen'),
     chipRow([1,2,3,4,5,6,7,8,9,10].map(r => ({ v: r, label: r })), v => cfg.rows.includes(v), v => { cfg.rows = toggleIn(cfg.rows, v); }),
     el('div', { class: 'chips', style: 'margin-top:10px' },
@@ -406,18 +482,21 @@ function showSettings() {
     chipRow([{ v: false, label: 'keine', sub: 'echter Test' }, { v: true, label: 'nach jeder Aufgabe', sub: 'richtig / falsch' }], v => cfg.feedback === v, v => { cfg.feedback = v; }),
     el('div', { style: 'margin-top:10px' }, chipRow([{ v: true, label: 'Ergebnis am Ende zeigen' }, { v: false, label: 'Ergebnis nicht zeigen' }], v => cfg.showResult === v, v => { cfg.showResult = v; })),
     el('h2', {}, 'Nach dem Test üben'),
-    chipRow([{ v: true, label: 'Rechenkran anbieten', sub: 'mit den Reihen, die noch nicht sitzen' }, { v: false, label: 'nicht anbieten' }], v => cfg.practice === v, v => { cfg.practice = v; }),
-    el('p', { class: ok ? '' : 'warn' }, ok ? `Der Test hat ${n} Aufgaben.` : 'Bitte mindestens eine Reihe und eine Rechenart wählen.'),
+    chipRow([{ v: true, label: 'Rechenkran anbieten', sub: 'mit dem, was noch nicht sitzt' }, { v: false, label: 'nicht anbieten' }], v => cfg.practice === v, v => { cfg.practice = v; }),
+    el('p', { class: ok ? '' : 'warn' }, ok ? `Der Test hat ${n} Aufgaben.` : (cfg.mode === 'add' ? 'Bitte mindestens einen Bereich und eine Rechenart wählen.' : 'Bitte mindestens eine Reihe und eine Rechenart wählen.')),
     el('p', { class: 'status', id: 'status' }),
   );
   if (!lvMode) kids.push(el('button', { class: 'big-btn', disabled: !ok, onclick: () => startAttempt() }, 'Test starten ▶'));
   view.replaceChildren(...kids);
 }
 
+function applyTitle() { const n = cfg.mode === 'add' ? 'Plus-Minus-Test' : '1 · 1 Test'; $('.bar h1').textContent = n; document.title = n; }
+
 /* ---------- Ablauf für das Kind ---------- */
 const lastAttempt = () => data.attempts[data.attempts.length - 1];
 function showStart() {
   $('#prog').textContent = '';
+  applyTitle();
   const last = lastAttempt();
   const kids = [];
   if (lvMode && !cfgSet && lvMode !== 'preview') {
@@ -433,7 +512,7 @@ function showStart() {
     if (cfg.showResult) kids.push(resultList(last));
     kids.push(practiceButton(last));
   } else {
-    kids.push(el('h2', { class: 'center' }, 'Einmaleins-Test'),
+    kids.push(el('h2', { class: 'center' }, testName(cfg.mode)),
       el('p', { class: 'center' }, `${countFor(cfg)} Aufgaben. Tippe immer auf das richtige Ergebnis.`),
       el('p', { class: 'center' }, 'Du kannst dir Zeit lassen.'),
       el('button', { class: 'big-btn', onclick: () => startAttempt() }, 'Start ▶'));
@@ -443,7 +522,9 @@ function showStart() {
 }
 function startAttempt() {
   LOG.info('test', `Test gestartet: ${countFor(cfg)} Aufgaben`);
-  data.attempts.push({ t: new Date().toISOString(), rows: cfg.rows.slice(), ops: cfg.ops.slice(), tasks: makeTasks(cfg), answers: [], done: false });
+  const add = cfg.mode === 'add';
+  data.attempts.push({ t: new Date().toISOString(), mode: cfg.mode, rows: add ? [] : cfg.rows.slice(), areas: add ? cfg.areas.slice() : [],
+    ops: (add ? cfg.addOps : cfg.ops).slice(), tasks: makeTasks(cfg), answers: [], done: false });
   persist();
   runTask();
 }
@@ -455,7 +536,7 @@ function runTask() {
   $('#prog').textContent = `${i + 1} / ${at.tasks.length}`;
   const btns = t.opts.map((v, k) => el('button', { class: 'ans', 'aria-label': String(v), onclick: () => answer(v, btns[k]) }, String(v)));
   view.replaceChildren(
-    el('div', { class: 'task', 'aria-hidden': 'true', style: `--n:${(String(t.a).length + String(t.b).length) * 0.62 + 3.4}` }, `${t.a} `, el('span', { class: 'op' }, t.op === ':' ? [el('i'), el('i')] : [el('i')]), ` ${t.b} = ?`),
+    el('div', { class: 'task', 'aria-hidden': 'true', style: `--n:${(String(t.a).length + String(t.b).length) * 0.62 + 3.4}` }, `${t.a} `, t.op === '+' || t.op === '−' ? t.op : el('span', { class: 'op' }, t.op === ':' ? [el('i'), el('i')] : [el('i')]), ` ${t.b} = ?`),
     el('div', { class: 'answers', role: 'group', 'aria-label': 'Antworten' }, btns),
     el('div', { class: 'fb', id: 'fb', 'aria-live': 'polite' }),
   );
@@ -486,20 +567,27 @@ document.addEventListener('keydown', (e) => {
   if (n >= 1 && n <= 4) { const b = view.querySelectorAll('.ans')[n - 1]; if (b && !b.disabled) b.click(); }
 });
 
+// Kategorie einer Aufgabe: Reihe (Einmaleins) oder Bereich (Plus & Minus)
+const catOf = (t) => t.area || t.row;
+const catLabel = (c) => typeof c === 'number' || /^\d+$/.test(c) ? `${c}er-Reihe` : AREA_INFO[c].label;
+const catShort = (c) => typeof c === 'number' || /^\d+$/.test(c) ? `${c}er` : AREA_INFO[c].short;
+const catOrder = (c) => /^\d+$/.test(String(c)) ? Number(c) : 100 + AREAS.indexOf(c);
+const sortCats = (list) => list.slice().sort((x, y) => catOrder(x) - catOrder(y));
 function evaluate(at) {
-  // je Reihe und Rechenart: richtig / gesamt / Zeiten / Fehler
-  const rows = Object.create(null);   // ohne Prototyp: keine Schlüssel wie __proto__
+  // je Kategorie und Rechenart: richtig / gesamt / Zeiten / Fehler
+  const cats = Object.create(null);   // ohne Prototyp: keine Schlüssel wie __proto__
   at.tasks.forEach((t, i) => {
     const a = at.answers[i]; if (!a) return;
-    const r = rows[t.row] = rows[t.row] || { mul: [0, 0], div: [0, 0], ms: [], wrong: [] };
-    const k = t.op === '·' ? 'mul' : 'div', ok = a.given === t.ans;
-    r[k][1]++; if (ok) r[k][0]++;
+    const c = catOf(t);
+    const r = cats[c] = cats[c] || { by: { mul: [0, 0], div: [0, 0], plus: [0, 0], minus: [0, 0] }, right: 0, n: 0, ms: [], wrong: [] };
+    const ok = a.given === t.ans, x = r.by[OP_KEY[t.op]];
+    x[1]++; r.n++; if (ok) { x[0]++; r.right++; }
     r.ms.push(a.ms);
     if (!ok) r.wrong.push(`${taskText(t)} → ${a.given}`);
   });
   let right = 0, total = 0;
-  Object.values(rows).forEach(r => { right += r.mul[0] + r.div[0]; total += r.mul[1] + r.div[1]; });
-  return { rows, right, total, pct: total ? Math.round(right / total * 100) : null };
+  Object.values(cats).forEach(r => { right += r.right; total += r.n; });
+  return { cats, right, total, pct: total ? Math.round(right / total * 100) : null };
 }
 const median = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const sec = (ms) => ms == null ? '–' : (ms / 1000).toFixed(1).replace('.', ',') + ' s';
@@ -513,37 +601,50 @@ const ROW_SAY = {
 };
 const ICON = { good: '✓', mid: '~', low: '!' };
 function resultList(at) {
-  const ev = evaluate(at), lv = level(ev.right, ev.total);
-  const head = lv === 'good' ? 'Super gemacht! Du kannst das Einmaleins richtig gut. 🌟'
+  const ev = evaluate(at), lv = level(ev.right, ev.total), add = at.mode === 'add';
+  const head = lv === 'good' ? (add ? 'Super gemacht! Du kannst Plus und Minus richtig gut. 🌟' : 'Super gemacht! Du kannst das Einmaleins richtig gut. 🌟')
     : lv === 'mid' ? 'Gut gemacht! Ein paar Aufgaben übst du noch.'
-    : 'Du hast fleißig gerechnet. Jetzt übst du die schweren Reihen.';
+    : (add ? 'Du hast fleißig gerechnet. Jetzt übst du die schweren Aufgaben.' : 'Du hast fleißig gerechnet. Jetzt übst du die schweren Reihen.');
   return el('div', {},
     el('p', { class: 'total' }, `${ev.right} von ${ev.total} richtig · ${ev.pct} %`),
     el('p', { class: 'msg' }, head),
-    el('ul', { class: 'reslist' }, Object.keys(ev.rows).sort((a, b) => a - b).map((row, i) => {
-      const r = ev.rows[row], right = r.mul[0] + r.div[0], n = r.mul[1] + r.div[1], l = level(right, n);
+    el('ul', { class: 'reslist' }, sortCats(Object.keys(ev.cats)).map((c, i) => {
+      const r = ev.cats[c], l = level(r.right, r.n);
       const says = ROW_SAY[l];
       return el('li', { class: l },
-        el('div', { class: 'head' }, el('span', {}, `${ICON[l]} ${row}er-Reihe`), el('span', {}, `${right} von ${n} · ${pctOf(right, n)} %`)),
+        el('div', { class: 'head' }, el('span', {}, `${ICON[l]} ${catLabel(c)}`), el('span', {}, `${r.right} von ${r.n} · ${pctOf(r.right, r.n)} %`)),
         el('div', { class: 'say' }, says[i % says.length]));
     })));
 }
 
-// Übungsplan: zuerst die roten Reihen, sonst die gelben, sonst alles gemischt
+// Übungsplan: zuerst die roten Kategorien, sonst die gelben, sonst alles.
+// Plus & Minus: Der Rechenkran übt immer einen Zahlenraum – den des schwächsten Bereichs.
 function practicePlan(at) {
   const ev = evaluate(at);
-  const rows = Object.keys(ev.rows).map(Number).sort((a, b) => a - b);
-  const lv = (r) => { const x = ev.rows[r]; return level(x.mul[0] + x.div[0], x.mul[1] + x.div[1]); };
-  const red = rows.filter(r => lv(r) === 'low'), yellow = rows.filter(r => lv(r) === 'mid');
+  const cats = sortCats(Object.keys(ev.cats));
+  const lv = (c) => level(ev.cats[c].right, ev.cats[c].n), pct = (c) => ev.cats[c].right / ev.cats[c].n;
+  const red = cats.filter(c => lv(c) === 'low'), yellow = cats.filter(c => lv(c) === 'mid');
   const kind = red.length ? 'low' : yellow.length ? 'mid' : 'good';
-  const target = red.length ? red : yellow.length ? yellow : rows;
-  // Rechenart: die, bei der in diesen Reihen Fehler passiert sind
-  let ops = ['mul', 'div'].filter(k => at.ops.includes(k) && target.some(r => { const x = ev.rows[r][k]; return x[1] && x[0] / x[1] < .9; }));
+  let target = red.length ? red : yellow.length ? yellow : cats;
+  if (at.mode === 'add') {
+    const range = kind === 'good' ? Math.max(...target.map(c => AREA_INFO[c].range))
+      : AREA_INFO[target.slice().sort((x, y) => pct(x) - pct(y))[0]].range;
+    target = target.filter(c => AREA_INFO[c].range === range);
+  }
+  // Rechenart: die, bei der in diesen Kategorien Fehler passiert sind
+  let ops = at.ops.filter(k => target.some(c => { const x = ev.cats[c].by[k]; return x[1] && x[0] / x[1] < .9; }));
   if (!ops.length) ops = at.ops.slice();
-  return { rows: target, ops, kind };
+  return { mode: at.mode, cats: target, rows: target, ops, kind };
 }
 function practiceUrl(plan) {
-  const q = new URLSearchParams({ rows: plan.rows.join(','), ops: plan.ops.join(','), count: '20', from: 'test' });
+  let q;
+  if (plan.mode === 'add') {
+    const infos = plan.cats.map(c => AREA_INFO[c]), range = infos[0].range;
+    q = new URLSearchParams({ mode: 'add', range: String(range), ops: plan.ops.join(',') });
+    if (range === 100) q.set('types', [...new Set(infos.map(i => i.type))].join(','));
+    if (range >= 20) q.set('cross', [...new Set(infos.map(i => i.cross))].join(','));
+    q.set('count', '20'); q.set('from', 'test');
+  } else q = new URLSearchParams({ rows: plan.rows.join(','), ops: plan.ops.join(','), count: '20', from: 'test' });
   return `${PRACTICE_URL}?${q}`;
 }
 const rowNames = (rows) => rows.length === 1 ? `${rows[0]}er-Reihe` : rows.slice(0, -1).map(r => `${r}er`).join(', ') + ` und ${rows[rows.length - 1]}er-Reihe`;
@@ -553,22 +654,24 @@ function practiceButton(at) {
 }
 function showHandover(at) {
   const plan = practicePlan(at), url = practiceUrl(plan);
-  LOG.info('uebergabe', `Übungsempfehlung: Reihen ${plan.rows.join(',')}, ${plan.ops.join('+')}`);
-  const intro = plan.kind === 'low' ? 'Diese Reihen übst du jetzt mit dem Rechenkran:'
+  LOG.info('uebergabe', `Übungsempfehlung: ${plan.cats.join(',')}, ${plan.ops.join('+')}`);
+  const add = plan.mode === 'add';
+  const intro = plan.kind === 'low' ? (add ? 'Diese Aufgaben übst du jetzt mit dem Rechenkran:' : 'Diese Reihen übst du jetzt mit dem Rechenkran:')
     : plan.kind === 'mid' ? 'Damit die kleinen Lücken verschwinden, übst du jetzt:'
-    : 'Du kannst alles! Zum Spaß übst du jetzt alle Reihen gemischt:';
-  const ops = plan.ops.length === 2 ? 'Mal · und Geteilt :' : plan.ops[0] === 'div' ? 'Geteilt :' : 'Mal ·';
+    : (add ? 'Du kannst alles! Zum Spaß übst du jetzt:' : 'Du kannst alles! Zum Spaß übst du jetzt alle Reihen gemischt:');
+  const ops = add ? (plan.ops.length === 2 ? 'Plus + und Minus −' : plan.ops[0] === 'minus' ? 'Minus −' : 'Plus +')
+    : (plan.ops.length === 2 ? 'Mal · und Geteilt :' : plan.ops[0] === 'div' ? 'Geteilt :' : 'Mal ·');
   $('#prog').textContent = '';
   view.replaceChildren(el('div', { class: 'handover' },
     el('h2', {}, '🏗️ Auf zum Rechenkran!'),
     el('p', {}, intro),
-    el('div', { class: 'plan' }, plan.rows.map(r => el('span', {}, `${r}er-Reihe`))),
+    el('div', { class: 'plan' }, plan.cats.map(c => el('span', {}, catLabel(c)))),
     el('p', { class: 'ops' }, ops),
     el('p', {}, 'So geht es: Fahre den Kran zum Container, hol eine Kiste heraus und bring sie zum Laster mit dem richtigen Ergebnis.'),
     el('a', { class: 'big-btn', href: url, target: '_self' }, "Los geht's ▶"),
     el('a', { class: 'smalllink', href: url, target: '_blank', rel: 'noopener' }, 'Rechenkran in neuem Fenster öffnen'),
     el('button', { class: 'big-btn alt', onclick: () => showFinished(at) }, '◀ Zurück zum Ergebnis')));
-  $('#say').textContent = `${intro} ${rowNames(plan.rows)}. ${ops.replace(/[·:]/g, '')}.`;
+  $('#say').textContent = `${intro} ${add ? plan.cats.map(catLabel).join(', ') : rowNames(plan.rows)}. ${ops.replace(/[·:+−]/g, '')}.`;
   view.querySelector('a.big-btn').focus();
 }
 function finish() {
@@ -598,16 +701,16 @@ function scoreCell(r, n, cls = '', withPct = false) {
 }
 function attemptTable(at) {
   const ev = evaluate(at);
-  const hasMul = at.ops.includes('mul'), hasDiv = at.ops.includes('div');
-  const head = el('tr', {}, el('th', {}, 'Reihe'), hasMul ? el('th', {}, 'Mal') : '', hasDiv ? el('th', {}, 'Geteilt') : '',
+  const ops = at.ops.length ? at.ops : (at.mode === 'add' ? ADD_OPS : MUL_OPS);
+  const head = el('tr', {}, el('th', {}, at.mode === 'add' ? 'Bereich' : 'Reihe'), ops.map(k => el('th', {}, OP_LABEL[k])),
     el('th', {}, 'Zeit (Median)'), el('th', {}, 'Fehler (Aufgabe → Antwort)'));
-  const body = Object.keys(ev.rows).sort((a, b) => a - b).map(row => {
-    const r = ev.rows[row];
-    return el('tr', {}, el('td', {}, `${row}er-Reihe`), hasMul ? scoreCell(r.mul[0], r.mul[1]) : '', hasDiv ? scoreCell(r.div[0], r.div[1]) : '',
+  const body = sortCats(Object.keys(ev.cats)).map(c => {
+    const r = ev.cats[c];
+    return el('tr', {}, el('td', {}, catLabel(c)), ops.map(k => scoreCell(r.by[k][0], r.by[k][1])),
       el('td', { class: 'c none' }, sec(median(r.ms))), el('td', {}, r.wrong.join(' / ') || '–'));   // Schrägstrich: „·“ ist schon das Malzeichen
   });
   return el('div', {},
-    el('p', {}, el('strong', {}, `${fmtDate(at.t)} · ${ev.right} von ${ev.total} richtig (${ev.pct ?? 0} %)`),
+    el('p', {}, el('strong', {}, `${fmtDate(at.t)} · ${testName(at.mode)} · ${ev.right} von ${ev.total} richtig (${ev.pct ?? 0} %)`),
       at.done ? '' : ` · nicht beendet (${at.answers.length} von ${at.tasks.length} Aufgaben)`),
     el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, head), el('tbody', {}, body))));
 }
@@ -616,7 +719,8 @@ const legend = () => el('div', { class: 'legend' },
 
 function showStudentReport() {
   $('#prog').textContent = '';
-  const box = el('div', { class: 'rep' }, el('h2', {}, 'Auswertung nach Reihen'));
+  applyTitle();
+  const box = el('div', { class: 'rep' }, el('h2', {}, cfg.mode === 'add' ? 'Auswertung nach Bereichen' : 'Auswertung nach Reihen'));
   if (!data.attempts.length) box.append(el('p', {}, 'Noch kein Test gemacht.'));
   else { box.append(legend()); data.attempts.slice().reverse().forEach(at => box.append(attemptTable(at))); }
   view.replaceChildren(box);
@@ -629,7 +733,8 @@ function chosenAttempt(attempts) {
 }
 function showClassReport(d) {
   main_wide();
-  const box = el('div', { class: 'rep' }, el('h2', {}, 'Klassenübersicht nach Reihen'));
+  applyTitle();
+  const box = el('div', { class: 'rep' }, el('h2', {}, cfg.mode === 'add' ? 'Klassenübersicht nach Bereichen' : 'Klassenübersicht nach Reihen'));
   if (d.error) {
     box.append(el('p', {}, d.error === 'CLASS_DATA_CONSENT_DENIED' ? 'Die Klassendaten wurden nicht freigegeben.'
       : 'Die Klassenübersicht ist nicht verfügbar. Die Aufgabe braucht die Abgabeform „keine“.'));
@@ -646,13 +751,14 @@ function showClassReport(d) {
     const at = chosenAttempt(attempts);
     return { s, attempts, bad, dropped, at, ev: at ? evaluate(at) : null };
   }).sort((a, b) => `${a.s.surname} ${a.s.name}`.localeCompare(`${b.s.surname} ${b.s.name}`, 'de'));
-  const rowSet = new Set(cfgSet ? cfg.rows : []);
-  kids.forEach(k => k.ev && Object.keys(k.ev.rows).forEach(r => rowSet.add(Number(r))));
-  const rows = [...rowSet].sort((a, b) => a - b);
+  const rowSet = new Set(cfgSet ? (cfg.mode === 'add' ? cfg.areas : cfg.rows.map(String)) : []);
+  kids.forEach(k => k.ev && Object.keys(k.ev.cats).forEach(c => rowSet.add(String(c))));
+  const rows = sortCats([...rowSet]);
   if (!kids.length) { box.append(el('p', {}, 'Keine Lernenden im Kurs.')); return view.replaceChildren(box); }
 
-  box.append(el('p', {}, 'Je Kind zählt der letzte beendete Test. Auf einen Namen tippen, um die Einzelauswertung zu sehen.'), legend());
-  const head = el('tr', {}, el('th', {}, 'Name'), rows.map(r => el('th', {}, `${r}er`)), el('th', {}, 'Gesamt'), el('th', {}, 'Zeit'), el('th', {}, 'Stand'));
+  box.append(el('p', {}, 'Je Kind zählt der letzte beendete Test. Auf einen Namen tippen, um die Einzelauswertung zu sehen.'
+    + (rows.some(c => !/^\d+$/.test(c)) ? ' o. = ohne Übergang, m. = mit Übergang.' : '')), legend());
+  const head = el('tr', {}, el('th', {}, 'Name'), rows.map(c => el('th', {}, catShort(c))), el('th', {}, 'Gesamt'), el('th', {}, 'Zeit'), el('th', {}, 'Stand'));
   const tb = el('tbody');
   const sums = Object.fromEntries(rows.map(r => [r, [0, 0]]));
   const wrongCount = {};
@@ -665,9 +771,9 @@ function showClassReport(d) {
     }
     const allMs = [];
     rows.forEach(r => {
-      const x = k.ev.rows[r];
+      const x = k.ev.cats[r];
       if (!x) return tr.append(el('td', { class: 'c none' }, '–'));
-      const right = x.mul[0] + x.div[0], n = x.mul[1] + x.div[1];
+      const right = x.right, n = x.n;
       sums[r][0] += right; sums[r][1] += n; allMs.push(...x.ms);
       x.wrong.forEach(w => { const key = w.split(' → ')[0]; wrongCount[key] = (wrongCount[key] || 0) + 1; });
       tr.append(scoreCell(right, n));

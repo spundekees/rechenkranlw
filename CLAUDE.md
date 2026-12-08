@@ -381,7 +381,7 @@ Den Nutzer in **jeder** Sitzung kurz an die offenen Punkte erinnern; erledigte P
 Antworte und kommentiere auf **Deutsch**. Zielgruppe: Grundschulkinder und ihre Lehrkräfte.
 
 ## Aufbau
-- `index.html`: Rechenkran (Einmaleins, Plus/Minus) mit LearningView-Anbindung. `einmaleins-test.html`: 1·1-Test mit Auswertung nach Reihen.
+- `index.html`: Rechenkran (Einmaleins, Plus/Minus) mit LearningView-Anbindung. `einmaleins-test.html`: Test – Einmaleins (Auswertung nach Reihen) oder Plus & Minus (Auswertung nach Bereichen; Bereichsregeln = `buildPool` im Rechenkran, geprüft in `tests/plusminus.test.mjs`).
 - Je **eine HTML-Datei ohne Framework und ohne Laufzeit-Abhängigkeiten** (Begründung: `docs/ARCHITEKTUR.md`).
 - LearningView-Schnittstelle: https://learningview.org/embed-api.php (vor Änderungen an der Anbindung lesen).
 - Logging-Modul `LOG` und Eingabeprüfung (`sanitize*`) stehen in **beiden** HTML-Dateien und müssen gleich bleiben (`docs/LOGGING.md`).

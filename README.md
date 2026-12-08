@@ -70,7 +70,7 @@ Diese Version ist an die [Embed API von LearningView](https://learningview.org/e
 
 ---
 
-# 1 · 1 Test für LearningView (`einmaleins-test.html`)
+# 1 · 1 Test und Plus-Minus-Test für LearningView (`einmaleins-test.html`)
 
 Ein schlichter Einmaleins-Test mit großen Antwortknöpfen und hohem Kontrast, gedacht auch für Kinder, die schlecht sehen. Die Lehrkraft bekommt eine **Auswertung nach Reihen**.
 
@@ -82,6 +82,8 @@ Ein schlichter Einmaleins-Test mit großen Antwortknöpfen und hohem Kontrast, g
 - Ein angefangener Test kann später fortgesetzt werden.
 
 **Einstellungen der Lehrkraft** (im Aufgaben-Editor über „Einstellungen“)
+- **Testart:** Einmaleins (Mal/Geteilt, Auswertung nach Reihen) **oder** Plus & Minus (Auswertung nach Bereichen).
+- Plus & Minus: Bereiche *bis 10 · bis 20 ohne/mit Übergang · ZE ± E ohne/mit Übergang · ZE ± ZE ohne/mit Übergang*, Plus und/oder Minus, 10/5/3 Aufgaben je Bereich. Was als Übergang zählt, ist genau wie im Rechenkran.
 - Reihen 1–10, Mal und/oder Geteilt.
 - Aufgaben je Reihe: alle 10, 5 zufällige oder 3 zufällige.
 - Den Test einmal oder beliebig oft machen lassen.

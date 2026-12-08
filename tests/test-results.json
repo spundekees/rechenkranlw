@@ -1,43 +1,52 @@
 {
   "tests/einmaleins-test.test.mjs": {
-    "last_test": "2026-12-07T19:18:43",
+    "last_test": "2026-12-08T12:03:38",
     "result": "passed",
-    "hash": "d23b26f1a428babe878c8605d92f9e7a08a908f66dd4d5480155c57543f6f9da",
+    "hash": "3ed914bedd62181fa162d14e105135ebea057f0d91ecf97bbb07272316558a93",
     "deps": [
       "einmaleins-test.html"
     ]
   },
   "tests/rechenkran-lv.test.mjs": {
-    "last_test": "2026-12-07T19:19:39",
+    "last_test": "2026-12-08T12:04:44",
     "result": "passed",
-    "hash": "a6ad11ca6f8f534feef117f4c3dfbb4bf04bd9e643387b720bfe82301452db84",
+    "hash": "dd4c38fc5b135eb51456abb46cc3557f5a4ce1d9e0e06da6a8b9c09f9bcd0c5b",
     "deps": [
       "index.html"
     ]
   },
   "tests/rechenkran.test.mjs": {
-    "last_test": "2026-12-07T19:20:46",
+    "last_test": "2026-12-08T12:05:51",
     "result": "passed",
-    "hash": "03b72b84c2c222dcc6e44f62b119b5fa7f5f3bb1df2bbbe8d1f9d4eac187f037",
+    "hash": "f10d04b10de346cac2e7b4270aa1f44fc16ae6e20d6cf4687670e2afe56517fd",
     "deps": [
       "index.html"
     ]
   },
   "tests/zr1000.test.mjs": {
-    "last_test": "2026-12-07T19:21:39",
+    "last_test": "2026-12-08T12:06:43",
     "result": "passed",
-    "hash": "e8b1fcaa5425345bcaff90543b2d7e3733f6858bee080fe851523c8b0b827a04",
+    "hash": "c10500c2e2ae453a2c3a328cb6bce9a82ab4fc7c8e85aa9ee64b87926fcdd09e",
     "deps": [
       "index.html"
     ]
   },
   "tests/deploy.test.mjs": {
-    "last_test": "2026-12-07T19:18:28",
+    "last_test": "2026-12-08T12:03:24",
     "result": "passed",
-    "hash": "1823fb1c8d775115a1426e615e194213dd39d32a3bf3fb54bdf77a343c6f46a8",
+    "hash": "8f8967679f395686223fe82695943ad378379e6755ea30a32776f0b4cbfba4a4",
     "deps": [
       "index.html",
       "deploy/.htaccess"
+    ]
+  },
+  "tests/plusminus.test.mjs": {
+    "last_test": "2026-12-08T12:03:47",
+    "result": "passed",
+    "hash": "68745d52aa1ffdddff73d241330ed16911f754189b94c3151c83bff9c5338136",
+    "deps": [
+      "einmaleins-test.html",
+      "index.html"
     ]
   }
 }

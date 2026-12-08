@@ -36,6 +36,7 @@ Die Ergebnisse stehen dauerhaft in `tests/test-results.json`:
 | `rechenkran.test.mjs` | `index.html` | Spielablauf mit Container und Lastern bis zum Ende, Übung per Link, Eingabeprüfung (Link, localStorage), Logging |
 | `rechenkran-lv.test.mjs` | `index.html` | in nachgebautem LearningView: Speichern und Ergebnis, Klassenübersicht mit manipulierten Daten, Einzelansicht, Einstellungen, manipuliertes appTemplate |
 | `einmaleins-test.test.mjs` | `einmaleins-test.html` | Testablauf, Ergebnis mit Prozent und Rückmeldung, Übergabe an den Rechenkran, „nur einmal“, Klassenübersicht mit Prozent und manipulierten Daten, Einstellungen, Darstellung von 270 px bis 1180 px Breite, Logging |
+| `plusminus.test.mjs` | `einmaleins-test.html`, `index.html` | Plus-Minus-Test: Bereiche enthalten genau die Aufgaben des Rechenkrans, gültige Aufgaben/Knöpfe, Ablauf mit Ergebnis nach Bereichen, Übergabe-Link, Klassenübersicht, Einstellungen, Rechenkran übernimmt Plus/Minus-Übung aus dem Link |
 | `zr1000.test.mjs` | `index.html` | Zahlenraum bis 1000: Einordnung des Übergangs an Beispielen, alle erzeugten Aufgaben passen zu Aufgabenart/Übergang, Ablenker, Tipps, Menü, Spielrunde, Eingabeprüfung |
 | `deploy.test.mjs` | `index.html`, `deploy/.htaccess` | Auslieferung mit den Sicherheits-Headern aus `.htaccess` (CSP): Spiel läuft, keine Anfragen an fremde Server, Übung per Link, Log-Download |
 | `fixtures/semgrep-gegenprobe.js` | `.semgrep/rules.yml` | absichtlich unsicherer Code; jede Semgrep-Regel muss hier anschlagen |

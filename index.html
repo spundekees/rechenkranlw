@@ -626,11 +626,22 @@ const LV = window.learningView || null;
 // null = eigenständig (z. B. GitHub Pages); sonst student | studentReview | class | preview | settings
 // Übung per Link, z. B. vom 1·1-Test: ?rows=7,8&ops=mul,div&count=20&from=test
 const URLP = new URLSearchParams(location.search);
+// Plus & Minus: ?mode=add&range=100&ops=plus,minus&types=ZE+E,ZE+ZE&cross=mit&count=20&from=test
+const list = (name) => (URLP.get(name) || '').replace(/ /g, '+').split(',').filter(Boolean);   // „+“ in Adressen kann als Leerzeichen ankommen
 const urlPreset = (() => {
+  const count = [12, 20, 32, 48].includes(Number(URLP.get('count'))) ? Number(URLP.get('count')) : 20;
+  if (URLP.get('mode') === 'add') {
+    const range = Number(URLP.get('range'));
+    if (![10, 20, 100].includes(range)) return null;
+    const addOps = list('ops').filter(o => o === 'plus' || o === 'minus');
+    const types = list('types').filter(t => ['Z+Z', 'ZE+Z', 'ZE+E', 'ZE+ZE'].includes(t));
+    const cross = list('cross').filter(c => c === 'ohne' || c === 'mit');
+    return { mode: 'add', range, addOps: addOps.length ? addOps : ['plus', 'minus'], types: types.length ? types : ['ZE+E', 'ZE+ZE'],
+      cross: cross.length ? cross : ['ohne', 'mit'], count, fromTest: URLP.get('from') === 'test' };
+  }
   const rows = (URLP.get('rows') || '').split(',').map(Number).filter(n => n >= 1 && n <= 10);
   if (!rows.length) return null;
   const ops = (URLP.get('ops') || 'mul').split(',').filter(o => o === 'mul' || o === 'div');
-  const count = [12, 20, 32, 48].includes(Number(URLP.get('count'))) ? Number(URLP.get('count')) : 20;
   return { mode: 'mul', rows: [...new Set(rows)].sort((a, b) => a - b), mulOps: ops.length ? ops : ['mul'], count, fromTest: URLP.get('from') === 'test' };
 })();
 // Mit Übung per Link läuft der Kran eigenständig (ohne LearningView-Speicher)

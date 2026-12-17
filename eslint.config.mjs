@@ -34,7 +34,7 @@ export default [
         cross3: 'readonly', makeTasks: 'readonly', groups1000: 'readonly', fitsKind1000: 'readonly', makeOptions: 'readonly',
         tipFor: 'readonly', describeExercise: 'readonly', sanitizeSettings: 'readonly',
         poolAdd: 'readonly', buildPool: 'readonly', cfg: 'writable', checkPin: 'readonly', store: 'readonly', cfgSet: 'writable',
-        currentChild: 'writable', startAttempt: 'readonly', DEFAULT_CFG: 'readonly', AREAS: 'readonly', AREA_INFO: 'readonly', countFor: 'readonly' },
+        currentChild: 'writable', startAttempt: 'readonly', DEFAULT_CFG: 'readonly', saveStore: 'readonly', showReport: 'readonly', AREAS: 'readonly', AREA_INFO: 'readonly', countFor: 'readonly' },
     },
     rules: { 'security/detect-object-injection': 'off' },
   },

@@ -118,3 +118,15 @@ Die Einrichtung ist gleich wie beim Rechenkran: Datei an eine Aufgabe anhängen,
 | Tests und Prüfbefehle | [docs/TESTS.md](docs/TESTS.md) |
 | Projektvorgaben für die Entwicklung | [CLAUDE.md](CLAUDE.md) |
 
+---
+
+# Rechentest – Browser-Version (`rechentest-browser.html`)
+
+Eigenständige Version des Tests **ohne LearningView**: einfach die Datei im Browser öffnen (auch offline). Die
+LearningView-Version (`einmaleins-test.html`) bleibt davon unberührt.
+
+- **Erster Start:** Eine erwachsene Person legt eine **PIN** (4–8 Ziffern) fest, trägt die **Vornamen der Kinder** ein und richtet den Test ein (Einmaleins oder Plus & Minus, gleiche Einstellungen wie in LearningView).
+- **Kinder:** wählen bei „Wer rechnet?“ ihren Namen und machen den Test – gleiche Darstellung wie in LearningView (große Knöpfe, „Dunkel“, „Größer“, Ergebnis mit Rückmeldung, „Jetzt üben“).
+- **Lehrkräfte und Eltern** (Knopf „🔒 Für Erwachsene“, mit PIN): Übersicht aller Kinder, **Auswertung für die Eltern** als Druckansicht (auch „als PDF speichern“), Namen verwalten, Ergebnisse löschen, PIN ändern, alles zurücksetzen.
+- **Speicherung:** nur im Browser dieses Geräts (`localStorage`). Andere Geräte sehen die Ergebnisse nicht; wer die Browserdaten löscht, löscht auch die Ergebnisse. In privaten Fenstern speichern manche Browser nichts – die Datei weist dann darauf hin.
+- **Pflege:** Die Datei wird mit `python3 scripts/browser-version.py` aus `einmaleins-test.html` erzeugt, damit Aufgaben und Auswertung in beiden Versionen gleich bleiben.

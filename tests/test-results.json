@@ -1,6 +1,6 @@
 {
   "tests/einmaleins-test.test.mjs": {
-    "last_test": "2026-12-08T12:03:38",
+    "last_test": "2026-12-17T13:05:19",
     "result": "passed",
     "hash": "3ed914bedd62181fa162d14e105135ebea057f0d91ecf97bbb07272316558a93",
     "deps": [
@@ -8,7 +8,7 @@
     ]
   },
   "tests/rechenkran-lv.test.mjs": {
-    "last_test": "2026-12-08T12:04:44",
+    "last_test": "2026-12-17T13:06:28",
     "result": "passed",
     "hash": "dd4c38fc5b135eb51456abb46cc3557f5a4ce1d9e0e06da6a8b9c09f9bcd0c5b",
     "deps": [
@@ -16,7 +16,7 @@
     ]
   },
   "tests/rechenkran.test.mjs": {
-    "last_test": "2026-12-08T12:05:51",
+    "last_test": "2026-12-17T13:07:36",
     "result": "passed",
     "hash": "f10d04b10de346cac2e7b4270aa1f44fc16ae6e20d6cf4687670e2afe56517fd",
     "deps": [
@@ -24,7 +24,7 @@
     ]
   },
   "tests/zr1000.test.mjs": {
-    "last_test": "2026-12-08T12:06:43",
+    "last_test": "2026-12-17T13:08:28",
     "result": "passed",
     "hash": "c10500c2e2ae453a2c3a328cb6bce9a82ab4fc7c8e85aa9ee64b87926fcdd09e",
     "deps": [
@@ -32,7 +32,7 @@
     ]
   },
   "tests/deploy.test.mjs": {
-    "last_test": "2026-12-08T12:03:24",
+    "last_test": "2026-12-17T13:05:04",
     "result": "passed",
     "hash": "8f8967679f395686223fe82695943ad378379e6755ea30a32776f0b4cbfba4a4",
     "deps": [
@@ -41,7 +41,7 @@
     ]
   },
   "tests/plusminus.test.mjs": {
-    "last_test": "2026-12-08T12:03:47",
+    "last_test": "2026-12-17T13:05:29",
     "result": "passed",
     "hash": "68745d52aa1ffdddff73d241330ed16911f754189b94c3151c83bff9c5338136",
     "deps": [
@@ -50,11 +50,13 @@
     ]
   },
   "tests/browser.test.mjs": {
-    "last_test": "2026-12-17T12:58:41",
-    "result": "failed",
-    "hash": "09d44fb90a8742ef08306f44e45b27d4508cac6721331d02f3ec6e032e4d25b1",
+    "last_test": "2026-12-17T13:04:52",
+    "result": "passed",
+    "hash": "a701f45f43349cf2579f69c850421a967591b13593f230f0f9fa052f8c740474",
     "deps": [
-      "rechentest-browser.html"
+      "rechentest-browser.html",
+      "einmaleins-test.html",
+      "scripts/browser-version.py"
     ]
   }
 }

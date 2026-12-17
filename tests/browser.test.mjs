@@ -1,9 +1,10 @@
-// deps: rechentest-browser.html
+// deps: rechentest-browser.html, einmaleins-test.html, scripts/browser-version.py
 // Browser-Version des Rechentests: Einrichtung mit PIN, Namen, Test, Speicherung im localStorage,
 // Bereich für Erwachsene, Auswertung für Eltern, Löschen, manipulierte Daten, Darstellung.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { launch, fileUrl, sleep, EVIL } from './helpers.mjs';
+import { spawnSync } from 'node:child_process';
+import { launch, fileUrl, sleep, EVIL, ROOT } from './helpers.mjs';
 
 const KEY = 'rechentest-browser-v1';
 let browser, ctx, page, errors;
@@ -31,6 +32,11 @@ async function answerAll(wrong) {
     await page.keyboard.press(String(k + 1)); await sleep(400);
   }
 }
+
+test('Browser-Version ist aus der aktuellen LearningView-Version erzeugt', () => {
+  const r = spawnSync('python3', ['scripts/browser-version.py', '--check'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
 
 test('Ersteinrichtung: PIN (mit Prüfung), Namen anlegen, Einstellungen', async () => {
   assert.match(await page.textContent('main'), /Willkommen beim Rechentest/);
@@ -79,7 +85,7 @@ test('Bereich für Erwachsene nur mit richtiger PIN; Übersicht und Auswertung f
   await enterPin('1234');
   await page.waitForSelector('text=Übersicht nach Bereichen');
   const rows = await page.evaluate(() => [...document.querySelectorAll('tbody > tr:not(.detail)')].map(tr => tr.textContent));
-  assert.ok(rows.some(r => r.startsWith('Ada3/6 · 50 %')), rows.join(' | '));
+  assert.ok(rows.some(r => r.startsWith('Ada3/63/6 · 50 %')), rows.join(' | '));
   assert.ok(rows.some(r => r.startsWith('BenNoch nicht gemacht')));
   assert.equal(await page.isVisible('#btnContrast'), false, 'keine Kinder-Knöpfe bei Erwachsenen');
   await page.click('tbody tr.click >> text=Ada');
@@ -128,7 +134,12 @@ test('Manipulierte Daten im Browser-Speicher werden bereinigt und nur als Text a
   assert.ok(names.includes(EVIL.slice(0, 30)), 'Name gekürzt auf 30 Zeichen und nur als Text');
   assert.equal(names.length, 3, 'ungültige Einträge verworfen');
   assert.deepEqual(await p2.evaluate(() => ({ perRow: cfg.perRow, areas: cfg.areas, polluted: ({}).polluted, xss: window.__xss })), { perRow: 10, areas: ['Z20m'], polluted: undefined, xss: undefined });
-  assert.equal(await p2.evaluate(() => store.results.evil1), undefined, 'manipulierter Durchgang verworfen');
+  assert.deepEqual(await p2.evaluate(() => store.results.evil1), { version: 1, prefs: {}, attempts: [], invalid: 1 }, 'manipulierter Durchgang verworfen und gezählt');
+  // Variante A: in der Auswertung „Ungültiger Speicherstand“ – auch nach erneutem Speichern und Laden
+  await p2.evaluate(() => saveStore()); await p2.reload();
+  await p2.evaluate(() => showReport());
+  const rows = await p2.evaluate(() => [...document.querySelectorAll('tbody > tr:not(.detail)')].map(tr => tr.textContent));
+  assert.ok(rows.some(r => r.startsWith('<img src=x onerror="window.__x') && r.includes('Ungültiger Speicherstand')), rows.join(' | '));
   assert.deepEqual(errs, []);
   await p2.close();
 });

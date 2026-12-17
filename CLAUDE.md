@@ -383,6 +383,7 @@ Antworte und kommentiere auf **Deutsch**. Zielgruppe: Grundschulkinder und ihre 
 
 ## Aufbau
 - `index.html`: Rechenkran (Einmaleins, Plus/Minus) mit LearningView-Anbindung. `einmaleins-test.html`: Test – Einmaleins (Auswertung nach Reihen) oder Plus & Minus (Auswertung nach Bereichen; Bereichsregeln = `buildPool` im Rechenkran, geprüft in `tests/plusminus.test.mjs`).
+- `rechentest-browser.html`: eigenständige Browser-Version des Tests (localStorage, Namen, PIN, Auswertung für Lehrkräfte/Eltern). **Wird aus `einmaleins-test.html` erzeugt:** nach Änderungen am Test `python3 scripts/browser-version.py` ausführen (Test prüft das). Die LearningView-Version wird weiterhin gebraucht.
 - Je **eine HTML-Datei ohne Framework und ohne Laufzeit-Abhängigkeiten** (Begründung: `docs/ARCHITEKTUR.md`).
 - LearningView-Schnittstelle: https://learningview.org/embed-api.php (vor Änderungen an der Anbindung lesen).
 - Logging-Modul `LOG` und Eingabeprüfung (`sanitize*`) stehen in **beiden** HTML-Dateien und müssen gleich bleiben (`docs/LOGGING.md`).

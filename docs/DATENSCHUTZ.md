@@ -53,3 +53,15 @@ Die Wahl von „Dunkel“/„Größer“ im 1·1-Test kann Rückschlüsse auf ei
 (Gesundheitsdaten). Gespeichert wird sie nur im Speicherstand des Kindes in LearningView und **nicht** in der
 Auswertung angezeigt. Soll auch das vermieden werden, kann die Speicherung dieser Ansicht entfernt werden
 (dann muss das Kind sie bei jedem Öffnen neu wählen).
+
+## Browser-Version (`rechentest-browser.html`)
+
+| Daten | Wo | Wer sieht sie |
+|---|---|---|
+| Vornamen der Kinder, Einstellungen, Testergebnisse (Aufgaben, Antworten, Antwortzeiten), Ansicht „Dunkel/Größer“ | `localStorage` dieses Browsers auf diesem Gerät | alle, die das Gerät benutzen; Auswertung in der App nur mit PIN |
+| PIN | nur als Hash (PBKDF2-SHA-256, 600.000 Durchläufe, Zufalls-Salt) | – |
+
+- Es werden **keine Daten übertragen** (keine Server, keine Analyse). Ausnahme wie in LearningView: „Jetzt üben“ öffnet den Rechenkran auf `digiscreen-mtk.de` (IP-Adresse an den Webserver, keine Namen/Ergebnisse).
+- **Datensparsamkeit:** Vornamen genügen; Speicherung nur so lange wie nötig.
+- **Löschkonzept:** In der App unter „Kinder“ (Ergebnisse eines Kindes / Kind entfernen) und „PIN & Daten“ (alle Ergebnisse löschen, alles zurücksetzen); außerdem durch Löschen der Browserdaten.
+- **Hinweis:** Die PIN schützt vor versehentlichem Zugriff durch Kinder. Wer Zugriff auf das Gerät und die Entwicklerwerkzeuge des Browsers hat, kann die Daten im `localStorage` lesen. Auf gemeinsam genutzten Geräten deshalb nur Vornamen verwenden und Ergebnisse nach der Auswertung löschen.

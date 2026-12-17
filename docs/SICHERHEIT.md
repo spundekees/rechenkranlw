@@ -46,3 +46,10 @@ Die Anwendungen selbst haben **keine Laufzeit-Abhängigkeiten**. Die Werkzeuge o
 - Kein Content-Security-Policy-Header möglich (Auslieferung durch LearningView bzw. GitHub Pages).
 - Es wurde **nicht** im echten LearningView getestet, sondern mit einem Nachbau des Elternfensters nach der
   veröffentlichten Schnittstellenbeschreibung.
+
+## Browser-Version (`rechentest-browser.html`)
+
+- **Daten aus dem `localStorage`** gelten als nicht vertrauenswürdig und werden beim Laden geprüft (`sanitizeStore`, `sanitizeCfg`, `sanitizeData`): unbekannte Schlüssel, ungültige IDs, zu lange Namen und rechnerisch falsche Aufgaben werden verworfen. Verworfene Durchgänge werden gezählt und in der Auswertung als „Ungültiger Speicherstand“ angezeigt (wie in LearningView). Namen erscheinen nur als Text (kein XSS), getestet in `tests/browser.test.mjs`.
+- **PIN:** PBKDF2-SHA-256 mit 600.000 Durchläufen (OWASP-Empfehlung für PBKDF2) und 16 Byte Zufalls-Salt über die Web Crypto API; Vergleich ohne frühen Abbruch; nach 5 Fehlversuchen 30 Sekunden Sperre.
+  ⚠️ **Abweichung von den Projektvorgaben:** Diese verlangen bcrypt, scrypt oder Argon2. Browser stellen nativ nur PBKDF2 bereit; eine zusätzliche Bibliothek widerspräche dem Aufbau ohne Abhängigkeiten. Die PIN ist eine Bedien-Sperre gegen versehentlichen Zugriff, kein Schutz gegen Personen mit Zugriff auf die Entwicklerwerkzeuge des Geräts.
+- Semgrep und ESLint prüfen die Datei mit denselben Regeln wie die anderen beiden.

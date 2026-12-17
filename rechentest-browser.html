@@ -310,7 +310,8 @@ function sanitizeData(o) {
   if (bad) LOG.warning('daten', `${bad} ungültige Testdurchgänge verworfen`);
   const prefs = o.prefs && typeof o.prefs === 'object' ? { dark: o.prefs.dark === true, big: o.prefs.big === true } : {};
   // dropped: Anzahl verworfener Durchgänge (wird nicht gespeichert, nur für die Anzeige bei der Lehrkraft)
-  return { version: 1, prefs, attempts: attempts.filter(Boolean), dropped: bad };
+  const invalid = isInt(o.invalid, 0, 100000) ? o.invalid : 0;   // früher bereits verworfene Durchgänge
+  return { version: 1, prefs, attempts: attempts.filter(Boolean), dropped: bad, invalid: invalid + bad };
 }
 
 // Daten des Kindes: { version, prefs: {dark, big}, attempts: [{ t, rows, ops, tasks:[…], answers:[{given, ms}], done }] }
@@ -418,7 +419,7 @@ function sanitizeStore(o) {
   if (o.results && typeof o.results === 'object') for (const c of out.children) {
     if (!Object.prototype.hasOwnProperty.call(o.results, c.id)) continue;
     const d = sanitizeData(o.results[c.id]);
-    if (d) { if (d.dropped) LOG.warning('daten', `${d.dropped} ungültige Durchgänge verworfen`); delete d.dropped; out.results[c.id] = d; }
+    if (d) { if (d.dropped) LOG.warning('daten', `${d.dropped} ungültige Durchgänge verworfen`); delete d.dropped; if (!d.invalid) delete d.invalid; out.results[c.id] = d; }
   }
   return out;
 }
@@ -777,7 +778,7 @@ function showClassReport(d) {
     let attempts = [], bad = false, dropped = 0;
     if (s.data) {
       const o = sanitizeData(parseJSON(s.data, 'Klassendaten'));
-      if (o) { attempts = o.attempts; dropped = o.dropped; } else bad = true;
+      if (o) { attempts = o.attempts; dropped = o.invalid; } else bad = true;
     }
     // Wurden Durchgänge verworfen und bleibt keiner übrig, ist der Speicherstand ungültig
     if (dropped && !attempts.length) bad = true;
@@ -822,7 +823,7 @@ function showClassReport(d) {
     tb.append(tr, det);
   });
   const tot = rows.reduce((a, r) => [a[0] + sums[r][0], a[1] + sums[r][1]], [0, 0]);
-  tb.append(el('tr', {}, el('td', {}, el('strong', {}, 'Klasse')), rows.map(r => scoreCell(sums[r][0], sums[r][1])), scoreCell(tot[0], tot[1], '', true), el('td'), el('td')));
+  tb.append(el('tr', {}, el('td', {}, el('strong', {}, 'Alle Kinder')), rows.map(r => scoreCell(sums[r][0], sums[r][1])), scoreCell(tot[0], tot[1], '', true), el('td'), el('td')));
   box.append(el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, head), tb)));
 
   const top = Object.entries(wrongCount).sort((a, b) => b[1] - a[1]).slice(0, 12);

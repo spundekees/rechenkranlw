@@ -48,5 +48,13 @@
       "einmaleins-test.html",
       "index.html"
     ]
+  },
+  "tests/browser.test.mjs": {
+    "last_test": "2026-12-17T12:58:41",
+    "result": "failed",
+    "hash": "09d44fb90a8742ef08306f44e45b27d4508cac6721331d02f3ec6e032e4d25b1",
+    "deps": [
+      "rechentest-browser.html"
+    ]
   }
 }

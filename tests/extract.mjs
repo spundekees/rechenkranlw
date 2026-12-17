@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'tests', '.extracted');
 mkdirSync(out, { recursive: true });
-for (const file of ['index.html', 'einmaleins-test.html']) {
+for (const file of ['index.html', 'einmaleins-test.html', 'rechentest-browser.html']) {
   // eslint-disable-next-line security/detect-non-literal-fs-filename -- feste Dateinamen aus der Liste oben
   const html = readFileSync(join(root, file), 'utf8');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
